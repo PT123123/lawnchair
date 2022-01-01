@@ -76,7 +76,7 @@
     </plurals>
     <string name="hotseat_qsb_label">Mostrar Barra de Pesquisa</string>
     <string name="dt2s_admin_hint_title">Permissões de Administrador Necessárias</string>
-    <string name="dt2s_admin_hint">Para usar o Duplo Toque para Dormir, defina o Lawnchair como uma aplicação administradora do dispositivo. Clique em Abrir Definições, e em seguida clique em \"Ativar a aplicação de administração do dispositivo.\"</string>
+    <string name="dt2s_admin_hint">Para usar o Duplo Toque para Dormir, defina o Lawnchair como uma aplicação de administrador do dispositivo. Toque em \"Abrir Definições,\" e de seguida em \"Ativar a aplicação de administrador deste dispositivo.\"</string>
     <string name="dt2s_admin_warning">O Duplo Toque para Dormir será desativado.</string>
     <string name="dt2s_a11y_hint_title">Active o Serviço se Acessibilidade</string>
     <string name="dt2s_a11y_hint">Para usar o Duplo Toque para Dormir, ative o serviço de acessibilidade do Lawnchair. Toque em Abrir Definições, e de seguida selecione Lawnchair e ative Usar Lawnchair.</string>
@@ -104,10 +104,10 @@
     <string name="custom">Personalizado</string>
     <string name="quickstep_description">Botão Limpar Tudo, Raio dos Cantos</string>
     <string name="wallpaper_scrolling_label">Rolar Papel de Parede</string>
-    <string name="show_sys_ui_scrim">Sombra Superior</string>
+    <string name="show_sys_ui_scrim">Sombreado superior</string>
     <string name="show_status_bar">Barra de Estado</string>
     <string name="what_to_show">O que Mostrar</string>
-    <string name="missing_notification_access_label">Acesso às Notificações Necessário</string>
+    <string name="missing_notification_access_label">Acesso às notificações necessário</string>
     <string name="missing_notification_access_description">Acesso às notificações necessário.</string>
     <string name="msg_missing_notification_access">Para usar os Pontos de Notificação, conceda acesso de <xliff:g id="name" example="My App">%1$s</xliff:g> às notificações.</string>
     <string name="title_change_settings">Alterar Definições</string>
@@ -171,8 +171,10 @@
     <string name="apply_accent_color_label">Aplicar Cor de Destaque</string>
     <string name="show_search_result_types">Mostrar nos Resultados da Pesquisa</string>
     <string name="search_pref_result_people_title">Pessoas</string>
-    <string name="search_pref_result_shortcuts_title">App Shortcuts</string>
+    <string name="search_pref_result_shortcuts_title">Atalhos da Aplicação</string>
     <string name="search_pref_result_tips_title">Dicas de Pixel</string>
     <string name="row_height_label">Altura da Linha</string>
     <string name="all_apps_device_search_hint">Pesquisar</string>
+    <string name="dark_status_bar_label">Barra de Estado Escura</string>
+    <string name="lawnicons_not_installed_description">Lawnicons não instalado.</string>
 </resources>

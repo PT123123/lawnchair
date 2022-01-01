@@ -136,16 +136,16 @@
     <string name="folder_preview_bg_opacity_label">Opacidad del fondo del icono</string>
     <string name="icon_shape_label">Forma del icono</string>
     <string name="icon_shape_system">Sistema</string>
-    <string name="icon_shape_circle">Ícono en forma de círculo</string>
-    <string name="icon_shape_rounded_square">Cuadrado con esquinas redondeadas</string>
-    <string name="icon_shape_squircle">Ardilla</string>
+    <string name="icon_shape_circle">Circular</string>
+    <string name="icon_shape_rounded_square">Cuadrado redondeado</string>
+    <string name="icon_shape_squircle">Cuadrado circular</string>
     <string name="customize_button_text">Personalizar</string>
     <string name="app_title_label">Título</string>
-    <string name="hide_from_drawer">Ocultar de App Drawer</string>
+    <string name="hide_from_drawer">Ocultar del Cajón</string>
     <string name="action_lens">Lentes</string>
     <string name="force_rounded_widgets">Esquinas redondeadas</string>
     <string name="suggestion_pref_screen_title">Sugerencias</string>
-    <string name="n_percent">porciento</string>
+    <string name="n_percent">%1$d%%</string>
     <string name="label">Etiqueta</string>
     <string name="presets">Configuraciones</string>
     <string name="colors">Colores</string>
@@ -171,8 +171,10 @@
     <string name="apply_accent_color_label">Aplicar color de acento</string>
     <string name="show_search_result_types">Mostrar en resultados de búsqueda</string>
     <string name="search_pref_result_people_title">Gente</string>
-    <string name="search_pref_result_shortcuts_title">App Shortcuts</string>
+    <string name="search_pref_result_shortcuts_title">Accesos directos</string>
     <string name="search_pref_result_tips_title">Consejos de píxel</string>
     <string name="row_height_label">Altura de fila</string>
     <string name="all_apps_device_search_hint">Buscar</string>
+    <string name="dark_status_bar_label">Barra de estado oscura</string>
+    <string name="lawnicons_not_installed_description">Lawnicons no está instalado.</string>
 </resources>

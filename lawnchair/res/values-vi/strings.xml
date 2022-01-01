@@ -64,7 +64,7 @@
     <string name="auto_adaptive_icons_description">Cho mọi biểu tượng không thích ứng.</string>
     <string name="support_and_pr">Hỗ trợ &amp; PR</string>
     <string name="workspace_dt2s">Chạm 2 lần để tắt màn hình</string>
-    <string name="smart_space_enable">At a Glance Widget</string>
+    <string name="smart_space_enable">Tiện ích Xem nhanh</string>
     <string name="design_and_development">Thiết kế &amp; Sự phát triển</string>
     <string name="translate">Dịch</string>
     <string name="product">Sản phẩm</string>
@@ -148,7 +148,7 @@
     <string name="label">Nhãn</string>
     <string name="presets">Thiết lập sẵn</string>
     <string name="colors">Màu</string>
-    <string name="dynamic">Động lực</string>
+    <string name="dynamic">Linh hoạt</string>
     <string name="all_apps_search_market_message">Tìm thêm ứng dụng</string>
     <string name="show_app_search_bar">Hiện thanh tìm kiếm</string>
     <string name="lawnchair_bug_report">Báo lỗi Lawnchair</string>
@@ -170,8 +170,10 @@
     <string name="apply_accent_color_label">Áp dụng màu nhấn</string>
     <string name="show_search_result_types">Hiện trong kết quả tìm kiếm</string>
     <string name="search_pref_result_people_title">Mọi người</string>
-    <string name="search_pref_result_shortcuts_title">App Shortcuts</string>
+    <string name="search_pref_result_shortcuts_title">Lối tắt ứng dụng</string>
     <string name="search_pref_result_tips_title">Mẹo Pixel</string>
     <string name="row_height_label">Chiều cao hàng</string>
     <string name="all_apps_device_search_hint">Search</string>
+    <string name="dark_status_bar_label">Thanh trạng thái tối màu</string>
+    <string name="lawnicons_not_installed_description">Lawnicons chưa được cài đặt.</string>
 </resources>

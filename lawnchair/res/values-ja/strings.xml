@@ -32,8 +32,8 @@
     <string name="folders_description">行と列の数</string>
     <string name="app_drawer_columns">アプリドロワーの列</string>
     <string name="dock_icons">ドックアイコン</string>
-    <string name="max_folder_columns">ブォルダ列の最大値</string>
-    <string name="max_folder_rows">ブォルダ行の最大値</string>
+    <string name="max_folder_columns">フォルダ列の最大値</string>
+    <string name="max_folder_rows">フォルダ行の最大値</string>
     <string name="home_screen_grid">ホーム画面のグリッド</string>
     <string name="columns">列数</string>
     <string name="grid">グリッド</string>
@@ -89,8 +89,8 @@
     <string name="theme_dark">ダーク</string>
     <string name="theme_system_default">システム</string>
     <string name="theme_follow_wallpaper">壁紙に合わせる</string>
-    <string name="quickstep_label">最新の</string>
-    <string name="clear_all_as_action_label">下部にあるすべてのボタンをクリア</string>
+    <string name="quickstep_label">履歴</string>
+    <string name="clear_all_as_action_label">画面下部の「すべてクリア」ボタン</string>
     <string name="window_corner_radius_label">画面角の丸み</string>
     <string name="override_window_corner_radius_label">カスタムした画面角の丸み</string>
     <string name="window_corner_radius_description">上にスワイプして「Recents」を開くと、現在のアプリが指の動きに沿ってカード状に縮小されます。このスライダーを使って、フルスクリーンに近い状態のカードの角の半径が、画面の角と一致するように調整します。</string>
@@ -101,7 +101,7 @@
     <string name="system">システム</string>
     <string name="wallpaper">壁紙</string>
     <string name="custom">カスタム</string>
-    <string name="quickstep_description">すべてのボタン、角の丸みをクリア</string>
+    <string name="quickstep_description">「すべてクリア」ボタン、角の丸み</string>
     <string name="wallpaper_scrolling_label">壁紙をスクロール</string>
     <string name="show_sys_ui_scrim">上部の影</string>
     <string name="show_status_bar">ステータスバー</string>
@@ -164,14 +164,16 @@
     <string name="status_channel_name">アップロード状況</string>
     <string name="bugreport_group_summary">%d 件の新しいレポート。</string>
     <string name="bugreport_group_summary_multiple">新しい複数のレポート。</string>
-    <string name="themed_icon_title">テーマ付きアイコン</string>
+    <string name="themed_icon_title">テーマアイコン</string>
     <string name="corner_radius_label">角の丸み</string>
     <string name="search_bar_label">検索バー</string>
     <string name="apply_accent_color_label">アクセントカラーを適用</string>
     <string name="show_search_result_types">検索結果に表示</string>
     <string name="search_pref_result_people_title">人物</string>
-    <string name="search_pref_result_shortcuts_title">App Shortcuts</string>
+    <string name="search_pref_result_shortcuts_title">アプリのショートカット</string>
     <string name="search_pref_result_tips_title">Pixelのヒント</string>
     <string name="row_height_label">行の高さ</string>
     <string name="all_apps_device_search_hint">検索</string>
+    <string name="dark_status_bar_label">暗いステータスバー</string>
+    <string name="lawnicons_not_installed_description">Lawnicons がインストールされていません。</string>
 </resources>

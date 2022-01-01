@@ -41,7 +41,7 @@
     <string name="icons">Εικονίδια</string>
     <string name="icon_size">Μέγεθος Εικονιδίων</string>
     <string name="label_size">Μέγεθος Ετικέτας</string>
-    <string name="show_home_labels">Show Labels</string>
+    <string name="show_home_labels">Εμφάνιση Ετικετών</string>
     <string name="notification_dots">Κουκκίδες Ειδοποιήσεων</string>
     <string name="smartspace_preferences">Προτιμήσεις</string>
     <string name="about_label">Πληροφορίες</string>
@@ -175,4 +175,6 @@
     <string name="search_pref_result_tips_title">Pixel Tips</string>
     <string name="row_height_label">Row Height</string>
     <string name="all_apps_device_search_hint">Search</string>
+    <string name="dark_status_bar_label">Dark Status Bar</string>
+    <string name="lawnicons_not_installed_description">Lawnicons not installed.</string>
 </resources>
