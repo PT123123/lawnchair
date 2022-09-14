@@ -1,4 +1,4 @@
-name: Crowdin
+name: Crowdin Synchronization
 
 on:
   workflow_dispatch:
@@ -19,8 +19,9 @@ jobs:
       uses: actions/checkout@v3
 
     - name: Sync Translations
-      uses: crowdin/github-action@1.4.12
+      uses: crowdin/github-action@1.4.13
       with:
+        upload_translations: false
         upload_sources: true
         download_translations: true
         localization_branch_name: 12.1-dev-localization
