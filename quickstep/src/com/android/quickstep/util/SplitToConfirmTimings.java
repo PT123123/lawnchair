@@ -24,17 +24,20 @@ import android.view.animation.Interpolator;
  * Timings for the OverviewSplitSelect > confirmed animation.
  */
 public class SplitToConfirmTimings implements SplitAnimationTimings {
-    public int getThumbnailFadeToGrayStart() { return 0; }
-    public int getThumbnailFadeToGrayEnd() { return 133; }
-    public int getDockedIconFadeInStart() { return 167; }
-    public int getDockedIconFadeInEnd() { return 250; }
+    public int getPlaceholderFadeInStart() { return 0; }
+    public int getPlaceholderFadeInEnd() { return 133; }
+    public int getPlaceholderIconFadeInStart() { return 167; }
+    public int getPlaceholderIconFadeInEnd() { return 250; }
     public int getStagedRectSlideStart() { return 0; }
     public int getStagedRectSlideEnd() { return 383; }
     public int getInstructionsFadeStart() { return 0; }
     public int getInstructionsFadeEnd() { return 67; }
 
     public int getDuration() { return CONFIRM_DURATION; }
-    public Interpolator getStagedRectSlideInterpolator() { return LINEAR; }
+    public Interpolator getStagedRectXInterpolator() { return LINEAR; }
+    public Interpolator getStagedRectYInterpolator() { return LINEAR; }
+    public Interpolator getStagedRectScaleXInterpolator() { return LINEAR; }
+    public Interpolator getStagedRectScaleYInterpolator() { return LINEAR; }
 
     public float getInstructionsFadeStartOffset() {
         return (float) getInstructionsFadeStart() / getDuration();
