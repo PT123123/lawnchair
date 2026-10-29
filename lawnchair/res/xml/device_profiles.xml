@@ -161,6 +161,38 @@
             launcher:hotseatBarBottomSpaceLandscape="40"
             launcher:canBeDefault="true" />
 
+        <!-- invDistWeightedInterpolate 取的是所有旋转下最小可用宽高的交集，
+             8~9 寸 16:10 面板（1600x2560px @400dpi）匹配坐标落在 640x640dp 附近，
+             上方 Tablet 档(900x820)对它反而不是最近的档，指标会被插值糊掉。 -->
+        <display-option
+            launcher:name="Compact Tablet"
+            launcher:minWidthDps="600"
+            launcher:minHeightDps="600"
+            launcher:minCellWidth="100"
+            launcher:minCellHeight="100"
+            launcher:minCellWidthLandscape="110"
+            launcher:minCellHeightLandscape="96"
+            launcher:iconImageSize="56"
+            launcher:iconTextSize="13"
+            launcher:borderSpaceHorizontal="16"
+            launcher:borderSpaceVertical="16"
+            launcher:borderSpaceLandscapeHorizontal="16"
+            launcher:borderSpaceLandscapeVertical="12"
+            launcher:horizontalMargin="32"
+            launcher:horizontalMarginLandscape="40"
+            launcher:allAppsCellWidth="100"
+            launcher:allAppsCellHeight="120"
+            launcher:allAppsCellWidthLandscape="120"
+            launcher:allAppsCellHeightLandscape="104"
+            launcher:allAppsIconSize="56"
+            launcher:allAppsIconTextSize="13"
+            launcher:allAppsBorderSpaceHorizontal="8"
+            launcher:allAppsBorderSpaceVertical="16"
+            launcher:allAppsBorderSpaceLandscape="16"
+            launcher:hotseatBarBottomSpace="32"
+            launcher:hotseatBarBottomSpaceLandscape="24"
+            launcher:canBeDefault="true" />
+
     </grid-option>
 
     <grid-option
