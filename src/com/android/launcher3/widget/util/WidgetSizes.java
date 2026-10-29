@@ -119,7 +119,26 @@ public final class WidgetSizes {
      */
     public static Bundle getWidgetSizeOptions(Context context, ComponentName provider, int spanX,
             int spanY) {
-        ArrayList<SizeF> paddedSizes = getWidgetSizesDp(context, spanX, spanY);
+        ArrayList<SizeF> paddedSizes;
+        if ("dev.pt123123.awandroid".equals(provider.getPackageName())
+                && "net.activitywatch.android.widget.FragmentsWidgetProvider"
+                        .equals(provider.getClassName())) {
+            // ActivityWatch 0.13.38 hides its header and stats when OPTION_APPWIDGET_MIN_HEIGHT
+            // is below 75dp. Passing every Launcher3 profile makes the minimum come from a
+            // landscape profile even while this phone is displaying the widget in portrait.
+            // Report the active profile only; Workspace recalculates the range on configuration
+            // changes, including rotation.
+            DeviceProfile profile = LauncherAppState.getIDP(context).getDeviceProfile(context);
+            Size size = getWidgetSizePx(profile, spanX, spanY);
+            float density = context.getResources().getDisplayMetrics().density;
+            paddedSizes = new ArrayList<>(1);
+            float widthDp = size.getWidth() / density;
+            // The fragments card is square. Match the height the host reserves for it so
+            // ActivityWatch doesn't render its portrait layout into a tall launcher cell.
+            paddedSizes.add(new SizeF(widthDp, widthDp));
+        } else {
+            paddedSizes = getWidgetSizesDp(context, spanX, spanY);
+        }
         if (paddedSizes == null || paddedSizes.isEmpty()) {
             Log.e("LC-WidgetSizes", "Failed to get widget sizes for provider: " + provider);
             return null;

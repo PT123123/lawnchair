@@ -67,6 +67,8 @@ import com.android.launcher3.deviceprofile.TaskbarProfile;
 import com.android.launcher3.graphics.ThemeManager;
 import com.android.launcher3.icons.DotRenderer;
 import com.android.launcher3.model.data.ItemInfo;
+import com.android.launcher3.model.data.LauncherAppWidgetInfo;
+import com.android.launcher3.widget.util.WidgetSizes;
 import com.android.launcher3.responsive.CalculatedCellSpec;
 import com.android.launcher3.responsive.CalculatedHotseatSpec;
 import com.android.launcher3.responsive.CalculatedResponsiveSpec;
@@ -2118,6 +2120,23 @@ public class DeviceProfile {
      */
     @NonNull
     public PointF getAppWidgetScale(@Nullable final ItemInfo itemInfo) {
+        if (itemInfo instanceof LauncherAppWidgetInfo widgetInfo
+                && widgetInfo.providerName != null
+                && "dev.pt123123.awandroid".equals(widgetInfo.providerName.getPackageName())
+                && "net.activitywatch.android.widget.FragmentsWidgetProvider"
+                        .equals(widgetInfo.providerName.getClassName())) {
+            // ActivityWatch's fragments card is square on the OEM launcher. Phone grid cells
+            // are taller than they are wide, so a 2x2 span otherwise stretches this card.
+            // Keep its allocated width and center a square host view in the taller cell span.
+            android.util.Size widgetSize = WidgetSizes.getWidgetSizePx(
+                    this, widgetInfo.spanX, widgetInfo.spanY);
+            if (widgetSize.getWidth() > 0) {
+                int cellHeight = widgetInfo.spanY * getCellSize().y
+                        + (widgetInfo.spanY - 1) * cellLayoutBorderSpacePx.y;
+                int contentHeight = widgetSize.getWidth() + widgetPadding.top + widgetPadding.bottom;
+                return new PointF(1f, (float) cellHeight / contentHeight);
+            }
+        }
         return mViewScaleProvider.getScaleFromItemInfo(itemInfo);
     }
 
