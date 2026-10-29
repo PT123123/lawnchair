@@ -1,35 +1,35 @@
 <resources>
     <string-array name="icon_pack_names">
         <item>Quiet Mono</item>
-        <item>Slate Ink</item>
-        <item>Newspaper</item>
-        <item>Carbon</item>
-        <item>Porcelain</item>
-        <item>Soft Pastel</item>
-        <item>Mochi</item>
-        <item>Peach Sorbet</item>
-        <item>Sea Glass</item>
-        <item>Lavender Milk</item>
-        <item>Orbit Circle</item>
-        <item>Halo</item>
-        <item>Bubble Badge</item>
-        <item>Sun Coin</item>
-        <item>Moon Badge</item>
-        <item>Pixel Arcade</item>
-        <item>8-Bit Quest</item>
-        <item>CRT Pixels</item>
-        <item>Handheld Retro</item>
-        <item>Block Party</item>
-        <item>Neon Night</item>
-        <item>Cyberpunk</item>
-        <item>Synthwave</item>
-        <item>Laser Grid</item>
-        <item>Electric Violet</item>
-        <item>Paper Cut</item>
-        <item>Craft Paper</item>
-        <item>Washi Tape</item>
-        <item>Field Notes</item>
-        <item>Postcard</item>
+        <item>Ink Glyph</item>
+        <item>Carbon Silhouette</item>
+        <item>Porcelain Mark</item>
+        <item>Silver Trace</item>
+        <item>Bare Color</item>
+        <item>Foreground Only</item>
+        <item>Open Canvas</item>
+        <item>Pure Glyph</item>
+        <item>Airy Layers</item>
+        <item>Tinted Glyph</item>
+        <item>Sakura Tint</item>
+        <item>Ocean Tint</item>
+        <item>Moss Tint</item>
+        <item>Amber Tint</item>
+        <item>Pixel Glyph</item>
+        <item>8-Bit Transparent</item>
+        <item>Handheld Pixel</item>
+        <item>Pixel Dust</item>
+        <item>Retro Alpha</item>
+        <item>Neon Aura</item>
+        <item>Ultraviolet Glow</item>
+        <item>Cyan Pulse</item>
+        <item>Magenta Pulse</item>
+        <item>Electric Edge</item>
+        <item>Orbital Line</item>
+        <item>Orbit Outline</item>
+        <item>Fine Halo</item>
+        <item>Moon Trace</item>
+        <item>Solar Wire</item>
         <item>Gradient Bloom</item>
         <item>Sunset Fade</item>
         <item>Aurora</item>

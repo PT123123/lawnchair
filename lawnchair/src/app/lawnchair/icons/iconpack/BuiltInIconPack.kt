@@ -16,6 +16,7 @@ import android.graphics.Path
 import android.graphics.RectF
 import android.graphics.Shader
 import android.graphics.drawable.BitmapDrawable
+import android.graphics.drawable.AdaptiveIconDrawable
 import android.graphics.drawable.Drawable
 import app.lawnchair.icons.ClockMetadata
 import app.lawnchair.icons.picker.IconEntry
@@ -94,8 +95,8 @@ class BuiltInIconPack private constructor(
         fun forPackage(context: Context, packageName: String): BuiltInIconPack? {
             val index = when (packageName) {
                 MONO_PACKAGE -> 0
-                SOFT_PACKAGE -> 5
-                CIRCLE_PACKAGE -> 10
+                SOFT_PACKAGE -> 30
+                CIRCLE_PACKAGE -> 40
                 else -> names.indexOf(packageName)
             }
             if (index !in 0..49) return null
@@ -121,17 +122,15 @@ internal class IconPackStyle(val index: Int) {
         val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
         val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+        if (family < 6) {
+            drawTransparent(source, canvas, paint, size)
+            return bitmap
+        }
         val pad = size * 0.055f
         val frame = RectF(pad, pad, size - pad, size - pad)
         val radius = size * (0.19f + variant * 0.025f)
 
         when (family) {
-            0 -> drawMono(source, canvas, paint, size)
-            1 -> drawSoft(source, canvas, paint, size, frame, radius)
-            2 -> drawCircle(source, canvas, paint, size)
-            3 -> drawPixel(source, canvas, paint, size)
-            4 -> drawNeon(source, canvas, paint, size, frame, radius)
-            5 -> drawPaper(source, canvas, paint, size, frame, radius)
             6 -> drawGradient(source, canvas, paint, size, frame, radius)
             7 -> drawGlass(source, canvas, paint, size, frame, radius)
             8 -> drawGeometric(source, canvas, paint, size)
@@ -140,68 +139,45 @@ internal class IconPackStyle(val index: Int) {
         return bitmap
     }
 
-    private fun drawMono(source: Drawable, canvas: Canvas, paint: Paint, size: Int) {
-        paint.color = colors[0]
-        val pad = size * 0.055f
-        canvas.drawRoundRect(pad, pad, size - pad, size - pad, size * 0.23f, size * 0.23f, paint)
-        paint.colorFilter = android.graphics.PorterDuffColorFilter(colors[1], android.graphics.PorterDuff.Mode.SRC_IN)
-        drawSource(source, canvas, size, 0.22f, paint)
-        paint.colorFilter = null
-    }
-
-    private fun drawSoft(source: Drawable, canvas: Canvas, paint: Paint, size: Int, frame: RectF, radius: Float) {
-        paint.color = colors[0]
-        canvas.drawRoundRect(frame, radius, radius, paint)
-        drawSource(source, canvas, size, 0.18f + variant * 0.015f)
-    }
-
-    private fun drawCircle(source: Drawable, canvas: Canvas, paint: Paint, size: Int) {
-        paint.color = colors[0]
-        canvas.drawCircle(size / 2f, size / 2f, size * 0.46f, paint)
-        val iconScale = 0.66f + variant * 0.035f
-        drawClipped(source, canvas, size, iconScale) { path -> path.addCircle(size / 2f, size / 2f, size * 0.43f, Path.Direction.CW) }
-        paint.color = colors[1]
-        paint.style = Paint.Style.STROKE
-        paint.strokeWidth = size * (0.025f + variant * 0.006f)
-        canvas.drawCircle(size / 2f, size / 2f, size * 0.46f, paint)
-        paint.style = Paint.Style.FILL
-    }
-
-    private fun drawPixel(source: Drawable, canvas: Canvas, paint: Paint, size: Int) {
-        paint.color = colors[0]
-        canvas.drawRect(size * 0.05f, size * 0.05f, size * 0.95f, size * 0.95f, paint)
-        val low = (9 + variant * 2).coerceAtMost(size)
-        val small = Bitmap.createBitmap(low, low, Bitmap.Config.ARGB_8888)
-        val miniCanvas = Canvas(small)
-        source.setBounds(0, 0, low, low)
-        source.draw(miniCanvas)
-        paint.isFilterBitmap = false
-        val inset = size * (0.12f + variant * 0.015f)
-        canvas.drawBitmap(small, null, RectF(inset, inset, size - inset, size - inset), paint)
-        paint.isFilterBitmap = true
-        small.recycle()
-    }
-
-    private fun drawNeon(source: Drawable, canvas: Canvas, paint: Paint, size: Int, frame: RectF, radius: Float) {
-        paint.color = colors[0]
-        canvas.drawRoundRect(frame, radius, radius, paint)
-        paint.color = colors[1]
-        paint.style = Paint.Style.STROKE
-        paint.strokeWidth = size * (0.035f + variant * 0.006f)
-        canvas.drawRoundRect(frame.insetCopy(size * 0.035f), radius, radius, paint)
-        paint.style = Paint.Style.FILL
-        drawSource(source, canvas, size, 0.22f)
-    }
-
-    private fun drawPaper(source: Drawable, canvas: Canvas, paint: Paint, size: Int, frame: RectF, radius: Float) {
-        paint.color = colors[0]
-        canvas.drawRoundRect(frame, radius * 0.55f, radius * 0.55f, paint)
-        paint.color = colors[1]
-        paint.style = Paint.Style.STROKE
-        paint.strokeWidth = size * 0.025f
-        canvas.drawRoundRect(frame.insetCopy(size * 0.07f), radius * 0.4f, radius * 0.4f, paint)
-        paint.style = Paint.Style.FILL
-        drawSource(source, canvas, size, 0.2f)
+    private fun drawTransparent(source: Drawable, canvas: Canvas, paint: Paint, size: Int) {
+        val artwork = (source as? AdaptiveIconDrawable)?.foreground ?: source
+        val inset = size * (0.07f + variant * 0.018f)
+        val tint = android.graphics.PorterDuffColorFilter(colors[1], android.graphics.PorterDuff.Mode.SRC_IN)
+        when (family) {
+            0 -> drawArtwork(artwork, canvas, size, inset, tint)
+            1 -> drawArtwork(artwork, canvas, size, inset, null)
+            2 -> drawArtwork(artwork, canvas, size, inset, tint)
+            3 -> {
+                val low = (10 + variant * 2).coerceAtMost(size)
+                val small = Bitmap.createBitmap(low, low, Bitmap.Config.ARGB_8888)
+                val miniCanvas = Canvas(small)
+                artwork.setBounds(0, 0, low, low)
+                artwork.draw(miniCanvas)
+                paint.isFilterBitmap = false
+                canvas.drawBitmap(small, null, RectF(inset, inset, size - inset, size - inset), paint)
+                paint.isFilterBitmap = true
+                small.recycle()
+            }
+            4 -> {
+                val offset = size * (0.025f + variant * 0.005f)
+                drawArtwork(artwork, canvas, size, inset, tint, offset, 0f, 100)
+                drawArtwork(artwork, canvas, size, inset, tint, -offset, 0f, 100)
+                drawArtwork(artwork, canvas, size, inset, null)
+            }
+            else -> {
+                paint.color = colors[1]
+                paint.style = Paint.Style.STROKE
+                paint.strokeWidth = size * (0.018f + variant * 0.004f)
+                canvas.drawCircle(size / 2f, size / 2f, size * (0.43f - variant * 0.015f), paint)
+                if (variant % 2 == 0) {
+                    canvas.drawCircle(size / 2f, size / 2f, size * 0.35f, paint)
+                } else {
+                    canvas.drawArc(size * 0.12f, size * 0.12f, size * 0.88f, size * 0.88f, 205f, 125f, false, paint)
+                }
+                paint.style = Paint.Style.FILL
+                drawArtwork(artwork, canvas, size, inset + size * 0.04f, null)
+            }
+        }
     }
 
     private fun drawGradient(source: Drawable, canvas: Canvas, paint: Paint, size: Int, frame: RectF, radius: Float) {
@@ -254,6 +230,31 @@ internal class IconPackStyle(val index: Int) {
         source.setBounds(inset.toInt(), inset.toInt(), (size - inset).toInt(), (size - inset).toInt())
         source.draw(canvas)
         source.colorFilter = oldFilter
+    }
+
+    private fun drawArtwork(
+        artwork: Drawable,
+        canvas: Canvas,
+        size: Int,
+        inset: Float,
+        colorFilter: android.graphics.ColorFilter?,
+        offsetX: Float = 0f,
+        offsetY: Float = 0f,
+        alpha: Int = 255,
+    ) {
+        val oldFilter = artwork.colorFilter
+        val oldAlpha = artwork.alpha
+        artwork.colorFilter = colorFilter
+        artwork.alpha = alpha
+        artwork.setBounds(
+            (inset + offsetX).toInt(),
+            (inset + offsetY).toInt(),
+            (size - inset + offsetX).toInt(),
+            (size - inset + offsetY).toInt(),
+        )
+        artwork.draw(canvas)
+        artwork.colorFilter = oldFilter
+        artwork.alpha = oldAlpha
     }
 
     private fun drawClipped(source: Drawable, canvas: Canvas, size: Int, iconScale: Float, addMask: (Path) -> Unit) {
