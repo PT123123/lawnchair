@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_lawnchair_widget"
+    android:orientation="vertical"
+    android:padding="10dp">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="6dp"
+        android:layout_marginBottom="6dp"
+        android:text="@string/widget_quick_actions_title"
+        android:textColor="@color/system_neutral1_900"
+        android:textSize="14sp"
+        android:textStyle="bold" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/widget_action_calendar"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_margin="4dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_lawnchair_widget_action"
+            android:contentDescription="@string/widget_action_calendar_accessibility"
+            android:gravity="center"
+            android:text="@string/widget_action_calendar"
+            android:textColor="@color/system_neutral1_900"
+            android:textSize="14sp" />
+
+        <TextView
+            android:id="@+id/widget_action_clock"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_margin="4dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_lawnchair_widget_action"
+            android:contentDescription="@string/widget_action_clock_accessibility"
+            android:gravity="center"
+            android:text="@string/widget_action_clock"
+            android:textColor="@color/system_neutral1_900"
+            android:textSize="14sp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/widget_action_camera"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_margin="4dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_lawnchair_widget_action"
+            android:contentDescription="@string/widget_action_camera_accessibility"
+            android:gravity="center"
+            android:text="@string/widget_action_camera"
+            android:textColor="@color/system_neutral1_900"
+            android:textSize="14sp" />
+
+        <TextView
+            android:id="@+id/widget_action_settings"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_margin="4dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_lawnchair_widget_action"
+            android:contentDescription="@string/widget_action_settings_accessibility"
+            android:gravity="center"
+            android:text="@string/widget_action_settings"
+            android:textColor="@color/system_neutral1_900"
+            android:textSize="14sp" />
+    </LinearLayout>
+</LinearLayout>

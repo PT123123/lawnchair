@@ -31,13 +31,21 @@ object LauncherProfileAutoSwitcher {
             .edit().putString(key, profileId).apply()
     }
 
+    fun activeProfileId(context: Context): String? {
+        val key = activeKey(context) ?: return null
+        return context.getSharedPreferences(SETTINGS, Context.MODE_PRIVATE).getString(key, null)
+    }
+
     fun applyMatchingProfileAtStartup(context: Context) {
         if (!isEnabled(context)) return
         val profileKey = activeKey(context) ?: return
         runCatching {
-            val profile = findNewestProfile(context) ?: return
             val settings = context.getSharedPreferences(SETTINGS, Context.MODE_PRIVATE)
-            if (settings.getString(profileKey, null) == profile.first) return
+            val selectedProfileId = settings.getString(profileKey, null)
+            val profile = selectedProfileId?.let { findProfile(context, it) }
+                ?: findNewestProfile(context)
+                ?: return
+            if (selectedProfileId == profile.first) return
             runBlocking(Dispatchers.IO) {
                 LawnchairBackup(context, profile.second.readBytes())
                     .restore(LawnchairBackup.INCLUDE_LAYOUT_AND_SETTINGS)
@@ -74,6 +82,16 @@ object LauncherProfileAutoSwitcher {
             }
             .maxByOrNull { it.third }
             ?.let { it.first to it.second }
+    }
+
+    private fun findProfile(context: Context, profileId: String): Pair<String, File>? {
+        val directory = File(context.filesDir, "launcher_profiles")
+        val backup = File(directory, "$profileId.lawnchairbackup")
+        val name = File(directory, "$profileId.name")
+        if (!backup.isFile || !name.isFile || File(directory, "$profileId.auto").exists()) return null
+        val info = readBackupInfo(backup) ?: return null
+        if (info.gridState.deviceType != currentDeviceType(context)) return null
+        return profileId to backup
     }
 
     private fun readBackupInfo(file: File): BackupInfo? {

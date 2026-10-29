@@ -201,6 +201,77 @@
                 android:resource="@xml/smartspace_appwidget_info" />
         </receiver>
 
+        <receiver
+            android:name="app.lawnchair.widget.LawnchairClockWidgetProvider"
+            android:label="@string/widget_clock_name"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.DATE_CHANGED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.LOCALE_CHANGED" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/lawnchair_clock_appwidget_info" />
+        </receiver>
+
+        <receiver
+            android:name="app.lawnchair.widget.LawnchairQuickActionsWidgetProvider"
+            android:label="@string/widget_quick_actions_name"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/lawnchair_quick_actions_appwidget_info" />
+        </receiver>
+
+        <receiver
+            android:name="app.lawnchair.widget.LawnchairBatteryWidgetProvider"
+            android:label="@string/widget_battery_name"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.ACTION_POWER_CONNECTED" />
+                <action android:name="android.intent.action.ACTION_POWER_DISCONNECTED" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/lawnchair_battery_appwidget_info" />
+        </receiver>
+
+        <receiver
+            android:name="app.lawnchair.widget.LawnchairStorageWidgetProvider"
+            android:label="@string/widget_storage_name"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/lawnchair_storage_appwidget_info" />
+        </receiver>
+
+        <receiver
+            android:name="app.lawnchair.widget.LawnchairNoteWidgetProvider"
+            android:label="@string/widget_note_name"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/lawnchair_note_appwidget_info" />
+        </receiver>
+
+        <activity
+            android:name="app.lawnchair.widget.LawnchairNoteEditActivity"
+            android:exported="false"
+            android:label="@string/widget_note_name" />
+
         <meta-data
             android:name="xyz.paphonb.quickstepswitcher.minSdk"
             android:value="${quickstepMinSdk}" />

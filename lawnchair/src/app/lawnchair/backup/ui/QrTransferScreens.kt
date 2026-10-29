@@ -17,6 +17,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -32,6 +33,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import app.lawnchair.backup.LawnchairBackup
 import app.lawnchair.ui.preferences.LocalIsExpandedScreen
@@ -43,6 +47,7 @@ import app.lawnchair.ui.preferences.components.layout.PreferenceLayout
 import app.lawnchair.ui.preferences.navigation.RestoreQrBackup
 import app.lawnchair.ui.preferences.navigation.ScanQrTransfer
 import app.lawnchair.ui.preferences.navigation.ShowQrTransfer
+import app.lawnchair.util.openAppPermissionSettings
 import com.android.launcher3.R
 import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
 import com.google.zxing.BarcodeFormat
@@ -84,10 +89,11 @@ fun ShowQrTransferScreen() {
     var permissionGranted by remember { mutableStateOf(hasLocalNetworkPermission(context)) }
     var sender by remember { mutableStateOf<WifiBackupSender?>(null) }
     var error by remember { mutableStateOf(false) }
+    var permissionRejected by remember { mutableStateOf(false) }
     var transferComplete by remember { mutableStateOf(false) }
     val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
         permissionGranted = it
-        if (!it) error = true
+        permissionRejected = !it
     }
 
     LaunchedEffect(Unit) {
@@ -96,6 +102,17 @@ fun ShowQrTransferScreen() {
         } else {
             permissionGranted = true
         }
+    }
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                permissionGranted = hasLocalNetworkPermission(context)
+                if (permissionGranted) permissionRejected = false
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
     LaunchedEffect(permissionGranted, screenshotDone) {
         if (!permissionGranted) return@LaunchedEffect
@@ -129,6 +146,19 @@ fun ShowQrTransferScreen() {
         backArrowVisible = !LocalIsExpandedScreen.current,
     ) {
         when {
+            permissionRejected || !permissionGranted -> Column(
+                modifier = Modifier.fillMaxWidth().padding(24.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Text(stringResource(R.string.wifi_permission_required))
+                Button(onClick = { permissionLauncher.launch(LOCAL_NETWORK_PERMISSION) }) {
+                    Text(stringResource(R.string.permission_try_again))
+                }
+                OutlinedButton(onClick = { context.openAppPermissionSettings() }) {
+                    Text(stringResource(R.string.open_permission_settings))
+                }
+            }
             error -> Text(
                 text = stringResource(if (permissionGranted) R.string.qr_prepare_error else R.string.wifi_permission_denied),
                 modifier = Modifier.padding(24.dp),
@@ -175,17 +205,36 @@ fun ScanQrTransferScreen() {
     var status by remember { mutableStateOf<String?>(null) }
     val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { results ->
         permissionGranted = results.values.all { it } && hasScanPermissions(context)
-        if (!permissionGranted) status = context.getString(R.string.wifi_permission_denied)
+        if (!permissionGranted) status = permissionMessage(context)
+        else status = null
+    }
+
+    fun requestMissingPermissions() {
+        val requestedPermissions = buildList {
+            if (context.checkSelfPermission(android.Manifest.permission.CAMERA) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                add(android.Manifest.permission.CAMERA)
+            }
+            if (!hasLocalNetworkPermission(context) && isLocalNetworkPermissionRequired()) {
+                add(LOCAL_NETWORK_PERMISSION)
+            }
+        }.toTypedArray()
+        if (requestedPermissions.isNotEmpty()) permissionLauncher.launch(requestedPermissions)
     }
 
     LaunchedEffect(Unit) {
-        if (!permissionGranted) {
-            val requestedPermissions = buildList {
-                add(android.Manifest.permission.CAMERA)
-                if (isLocalNetworkPermissionRequired()) add(LOCAL_NETWORK_PERMISSION)
-            }.toTypedArray()
-            permissionLauncher.launch(requestedPermissions)
+        if (!permissionGranted) requestMissingPermissions()
+    }
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                permissionGranted = hasScanPermissions(context)
+                if (permissionGranted) status = null
+                else status = permissionMessage(context)
+            }
         }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
     fun scan() {
@@ -235,11 +284,17 @@ fun ScanQrTransferScreen() {
             )
             status?.let { Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant) }
             Button(
-                onClick = { scan() },
-                enabled = permissionGranted && !scanInProgress,
+                onClick = { if (permissionGranted) scan() else requestMissingPermissions() },
+                enabled = !scanInProgress,
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                Text(stringResource(R.string.qr_scan_code))
+                Text(stringResource(if (permissionGranted) R.string.qr_scan_code else R.string.permission_try_again))
+            }
+            if (!permissionGranted) {
+                OutlinedButton(
+                    onClick = { context.openAppPermissionSettings() },
+                    modifier = Modifier.fillMaxWidth(),
+                ) { Text(stringResource(R.string.open_permission_settings)) }
             }
         }
     }
@@ -269,6 +324,18 @@ object QrTransferStore {
 private fun hasScanPermissions(context: android.content.Context): Boolean =
     context.checkSelfPermission(android.Manifest.permission.CAMERA) == android.content.pm.PackageManager.PERMISSION_GRANTED &&
         hasLocalNetworkPermission(context)
+
+private fun permissionMessage(context: android.content.Context): String {
+    val missingCamera = context.checkSelfPermission(android.Manifest.permission.CAMERA) != android.content.pm.PackageManager.PERMISSION_GRANTED
+    val missingNetwork = !hasLocalNetworkPermission(context)
+    return context.getString(
+        when {
+            missingCamera && missingNetwork -> R.string.qr_camera_and_network_permission_required
+            missingCamera -> R.string.qr_camera_permission_required
+            else -> R.string.wifi_permission_required
+        },
+    )
+}
 
 private object QrTransferCodec {
     fun createQrBitmap(value: String): Bitmap {

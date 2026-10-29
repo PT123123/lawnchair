@@ -116,6 +116,7 @@ fun LauncherProfilesScreen() {
     var loading by remember { mutableStateOf(true) }
     var busy by remember { mutableStateOf(false) }
     var dialogOpen by remember { mutableStateOf(false) }
+    var profileToDelete by remember { mutableStateOf<LauncherProfile?>(null) }
     var profileName by remember { mutableStateOf("") }
     var error by remember { mutableStateOf(false) }
     var autoSwitch by remember { mutableStateOf(LauncherProfileAutoSwitcher.isEnabled(context)) }
@@ -201,7 +202,11 @@ fun LauncherProfilesScreen() {
                             }
                         }
                         ClickablePreference(
-                            label = profile.name,
+                            label = if (LauncherProfileAutoSwitcher.activeProfileId(context) == profile.id) {
+                                stringResource(R.string.launcher_profile_active_name, profile.name)
+                            } else {
+                                profile.name
+                            },
                             subtitle = stringResource(
                                 R.string.launcher_profile_details,
                                 DateFormat.getDateTimeInstance().format(Date(profile.info.createdAt.seconds * 1000)),
@@ -248,12 +253,7 @@ fun LauncherProfilesScreen() {
                                 }
                             },
                         )
-                        IconButton(onClick = {
-                            if (!busy) scope.launch {
-                                LauncherProfileStore.delete(profile)
-                                refresh()
-                            }
-                        }) {
+                        IconButton(onClick = { if (!busy) profileToDelete = profile }) {
                             Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.launcher_profile_delete))
                         }
                     }
@@ -302,6 +302,36 @@ fun LauncherProfilesScreen() {
                 ) { Text(stringResource(R.string.launcher_profile_save_action)) }
             },
             dismissButton = { OutlinedButton(onClick = { dialogOpen = false }) { Text(stringResource(R.string.launcher_profile_cancel_action)) } },
+        )
+    }
+
+    profileToDelete?.let { profile ->
+        AlertDialog(
+            onDismissRequest = { profileToDelete = null },
+            title = { Text(stringResource(R.string.launcher_profile_delete_title)) },
+            text = { Text(stringResource(R.string.launcher_profile_delete_message, profile.name)) },
+            confirmButton = {
+                TextButton(
+                    enabled = !busy,
+                    onClick = {
+                        profileToDelete = null
+                        busy = true
+                        scope.launch {
+                            LauncherProfileStore.delete(profile)
+                            if (LauncherProfileAutoSwitcher.activeProfileId(context) == profile.id) {
+                                LauncherProfileAutoSwitcher.markActive(context, null)
+                            }
+                            busy = false
+                            refresh()
+                        }
+                    },
+                ) { Text(stringResource(R.string.launcher_profile_delete)) }
+            },
+            dismissButton = {
+                OutlinedButton(onClick = { profileToDelete = null }) {
+                    Text(stringResource(R.string.launcher_profile_cancel_action))
+                }
+            },
         )
     }
 }
