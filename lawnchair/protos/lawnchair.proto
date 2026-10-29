@@ -15,6 +15,13 @@ message BackupInfo {
     int32 preview_height = 6;
     bool preview_dark_text = 8;
     GridState grid_state = 7;
+    int32 app_count = 9;
+    repeated WidgetInfo widgets = 10;
+}
+
+message WidgetInfo {
+    string provider = 1;
+    string label = 2;
 }
 
 message GridState {

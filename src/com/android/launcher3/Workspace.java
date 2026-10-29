@@ -159,6 +159,7 @@ import app.lawnchair.smartspace.model.LawnchairSmartspace;
 import app.lawnchair.smartspace.model.SmartspaceMode;
 import app.lawnchair.theme.drawable.DrawableTokens;
 import app.lawnchair.util.LawnchairUtilsKt;
+import app.lawnchair.widget.WidgetStackRegistry;
 
 /**
  * The workspace is a wide area with a wallpaper and a finite number of pages.
@@ -2267,6 +2268,8 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
             onDropExternal(touchXY, dropTargetLayout, d);
         } else {
             final View cell = mDragInfo.cell;
+            long stackTargetItemId = -1L;
+            boolean itemDropSucceeded = false;
             boolean droppedOnOriginalCellDuringTransition = false;
 
             if (dropTargetLayout != null && !d.cancelled) {
@@ -2307,6 +2310,31 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
                     minSpanX = item.minSpanX;
                     minSpanY = item.minSpanY;
                 }
+                int[] resultSpan = new int[2];
+
+                // Widgets with the same footprint can be stacked by dropping one directly on
+                // another. Keep both database rows at the target cell; the stack registry
+                // decides which host view is visible.
+                boolean stackDrop = false;
+                LauncherAppWidgetInfo draggedWidget = item instanceof LauncherAppWidgetInfo
+                        ? (LauncherAppWidgetInfo) item : null;
+                if (draggedWidget != null && container == CONTAINER_DESKTOP) {
+                    View targetView = dropTargetLayout.getChildAt(mTargetCell[0], mTargetCell[1]);
+                    Object targetTag = targetView == null ? null : targetView.getTag();
+                    if (targetView != null && targetView != cell
+                            && targetTag instanceof LauncherAppWidgetInfo) {
+                        LauncherAppWidgetInfo targetWidget = (LauncherAppWidgetInfo) targetTag;
+                        if (draggedWidget.spanX == targetWidget.spanX
+                                && draggedWidget.spanY == targetWidget.spanY) {
+                            CellLayoutLayoutParams targetLp = (CellLayoutLayoutParams)
+                                    targetView.getLayoutParams();
+                            mTargetCell[0] = targetLp.getCellX();
+                            mTargetCell[1] = targetLp.getCellY();
+                            stackTargetItemId = targetWidget.id;
+                            stackDrop = true;
+                        }
+                    }
+                }
 
                 CellPos originalPresenterPos = getCellPosMapper().mapModelToPresenter(item);
                 droppedOnOriginalCell = originalPresenterPos.screenId == screenId
@@ -2317,16 +2345,18 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
 
                 // When quickly moving an item, a user may accidentally rearrange their
                 // workspace. So instead we move the icon back safely to its original position.
-                boolean returnToOriginalCellToPreventShuffling = !isFinishedSwitchingState()
+                boolean returnToOriginalCellToPreventShuffling = !stackDrop && !isFinishedSwitchingState()
                         && !droppedOnOriginalCellDuringTransition && !dropTargetLayout
                         .isRegionVacant(mTargetCell[0], mTargetCell[1], spanX, spanY);
-                int[] resultSpan = new int[2];
                 if (returnToOriginalCellToPreventShuffling) {
                     mTargetCell[0] = mTargetCell[1] = -1;
-                } else {
+                } else if (!stackDrop) {
                     mTargetCell = dropTargetLayout.performReorder((int) mDragViewVisualCenter[0],
                             (int) mDragViewVisualCenter[1], minSpanX, minSpanY, spanX, spanY,
                             cell, mTargetCell, resultSpan, CellLayout.MODE_ON_DROP);
+                } else {
+                    resultSpan[0] = draggedWidget.spanX;
+                    resultSpan[1] = draggedWidget.spanY;
                 }
 
                 boolean foundCell = mTargetCell[0] >= 0 && mTargetCell[1] >= 0;
@@ -2343,6 +2373,7 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
                 }
 
                 if (foundCell) {
+                    itemDropSucceeded = true;
                     int targetScreenIndex = getPageIndexForScreenId(screenId);
                     int snapScreen = getLeftmostVisiblePageForIndex(targetScreenIndex);
                     // On large screen devices two pages can be shown at the same time, and snap
@@ -2376,7 +2407,7 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
                     lp.cellVSpan = item.spanY;
                     lp.isLockedToGrid = true;
 
-                    if (container != CONTAINER_HOTSEAT
+                    if (!stackDrop && container != CONTAINER_HOTSEAT
                             && cell instanceof LauncherAppWidgetHostView) {
 
                         // We post this call so that the widget has a chance to be placed
@@ -2458,6 +2489,20 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
                 cell.setVisibility(VISIBLE);
             }
             parent.onDropChild(cell);
+
+            if (itemDropSucceeded && d.dragInfo instanceof LauncherAppWidgetInfo && stackTargetItemId >= 0) {
+                LauncherAppWidgetInfo draggedWidget = (LauncherAppWidgetInfo) d.dragInfo;
+                WidgetStackRegistry.addToStack(getContext(), stackTargetItemId,
+                        draggedWidget.id);
+                Toast.makeText(getContext(), R.string.widget_stack_created, Toast.LENGTH_SHORT).show();
+            } else if (itemDropSucceeded && d.dragInfo instanceof LauncherAppWidgetInfo
+                    && !droppedOnOriginalCell) {
+                LauncherAppWidgetInfo draggedWidget = (LauncherAppWidgetInfo) d.dragInfo;
+                WidgetStackRegistry.removeItem(getContext(), draggedWidget.id);
+                if (cell instanceof app.lawnchair.LawnchairAppWidgetHostView hostView) {
+                    WidgetStackRegistry.registerView(hostView);
+                }
+            }
 
             if (!mLauncher.isInState(EDIT_MODE)) {
                 mLauncher.getStateManager().goToState(NORMAL, SPRING_LOADED_EXIT_DELAY,
@@ -3659,6 +3704,9 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
             // {@link Launcher#bindComponentsRemoved}. That call can come before or after
             // {@link Launcher#mOnResumeCallbacks} depending on how busy the worker thread is.
             Log.e(TAG, "mDragInfo.cell has null parent");
+        }
+        if (v.getTag() instanceof LauncherAppWidgetInfo widgetInfo) {
+            WidgetStackRegistry.removeItem(getContext(), widgetInfo.id);
         }
         if (v instanceof DropTarget) {
             mDragController.removeDropTarget((DropTarget) v);

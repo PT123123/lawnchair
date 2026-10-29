@@ -1,0 +1,54 @@
+<resources>
+    <string-array name="icon_pack_names">
+        <item>静谧单色</item>
+        <item>石板墨色</item>
+        <item>报纸印刷</item>
+        <item>碳黑</item>
+        <item>瓷白</item>
+        <item>柔和彩绘</item>
+        <item>麻薯</item>
+        <item>蜜桃雪葩</item>
+        <item>海盐玻璃</item>
+        <item>薰衣草牛奶</item>
+        <item>轨道圆形</item>
+        <item>光环</item>
+        <item>泡泡徽章</item>
+        <item>太阳铜币</item>
+        <item>月亮徽章</item>
+        <item>像素街机</item>
+        <item>8 位冒险</item>
+        <item>复古显像管</item>
+        <item>掌机像素</item>
+        <item>积木派对</item>
+        <item>霓虹夜色</item>
+        <item>赛博朋克</item>
+        <item>合成波</item>
+        <item>激光网格</item>
+        <item>电光紫</item>
+        <item>剪纸</item>
+        <item>手工纸</item>
+        <item>和纸胶带</item>
+        <item>田野笔记</item>
+        <item>明信片</item>
+        <item>渐变花园</item>
+        <item>日落渐变</item>
+        <item>极光</item>
+        <item>梦境</item>
+        <item>棱镜</item>
+        <item>磨砂玻璃</item>
+        <item>玻璃花园</item>
+        <item>水晶</item>
+        <item>全息幻彩</item>
+        <item>铬雾</item>
+        <item>粗野主义</item>
+        <item>蓝图</item>
+        <item>线性几何</item>
+        <item>折纸</item>
+        <item>六边形</item>
+        <item>菱形</item>
+        <item>圆角方形</item>
+        <item>圆润图块</item>
+        <item>贴纸拼贴</item>
+        <item>糖果铺</item>
+    </string-array>
+</resources>

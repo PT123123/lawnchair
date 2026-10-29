@@ -22,6 +22,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import app.lawnchair.icons.CustomAdaptiveIconDrawable
+import app.lawnchair.icons.iconpack.BuiltInIconPack
 import app.lawnchair.ui.preferences.destinations.icons.IconPackInfo
 import app.lawnchair.util.Constants.LAWNICONS_PACKAGE_NAME
 import app.lawnchair.util.getPackageVersionCode
@@ -64,7 +65,15 @@ class PreferenceViewModel(private val app: Application) :
             packageName = "",
             icon = lawnchairIcon,
         )
-        val withSystemIcons = listOf(defaultIconPack) + iconPacks.sortedBy { it.name }
+        val packNames = app.resources.getStringArray(R.array.icon_pack_names)
+        val builtInIconPacks = BuiltInIconPack.allPackages().mapIndexed { index, packageName ->
+            IconPackInfo(
+                name = packNames[index],
+                packageName = packageName,
+                icon = BuiltInIconPack.createPreview(app, index),
+            )
+        }
+        val withSystemIcons = listOf(defaultIconPack) + builtInIconPacks + iconPacks.sortedBy { it.name }
         emit(withSystemIcons)
     }
         .flowOn(Dispatchers.Default)

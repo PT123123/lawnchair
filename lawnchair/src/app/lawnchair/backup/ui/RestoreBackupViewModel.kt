@@ -46,7 +46,6 @@ class RestoreBackupViewModel(
     private val savedStateHandle: SavedStateHandle,
 ) : AndroidViewModel(application) {
     private var initialized = false
-    private lateinit var backupUri: Uri
 
     private val viewModelState = MutableStateFlow(RestoreBackupViewModelState())
     val uiState = viewModelState
@@ -60,12 +59,19 @@ class RestoreBackupViewModel(
     val backupContents = savedStateHandle.getStateFlow("contents", 0)
 
     fun init(backupUri: Uri) {
+        initBackup { LawnchairBackup(getApplication(), backupUri) }
+    }
+
+    fun init(backupData: ByteArray) {
+        initBackup { LawnchairBackup(getApplication(), backupData) }
+    }
+
+    private fun initBackup(createBackup: () -> LawnchairBackup) {
         if (initialized) return
         initialized = true
-        this.backupUri = backupUri
         viewModelScope.launch {
             try {
-                val backup = LawnchairBackup(getApplication(), backupUri)
+                val backup = createBackup()
                 backup.readInfoAndPreview()
                 setBackupContents(backup.info.contents)
                 viewModelState.update { it.copy(backup = backup) }

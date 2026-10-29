@@ -46,6 +46,10 @@
         android:restoreAnyVersion="true"
         android:supportsRtl="true" >
 
+        <meta-data
+            android:name="com.google.mlkit.vision.DEPENDENCIES"
+            android:value="barcode" />
+
         <!--
         Main launcher activity. When extending only change the name, and keep all the
         attributes and intent filters the same

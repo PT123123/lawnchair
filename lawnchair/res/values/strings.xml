@@ -642,6 +642,46 @@
 
     <string name="create_backup_description">Export settings and launcher layout</string>
     <string name="restore_backup_description">Import a previously created backup</string>
+    <string name="qr_transfer">Transfer with QR code</string>
+    <string name="qr_transfer_description">Pair with a QR code, then transfer launcher settings and layout over the same Wi-Fi network</string>
+    <string name="qr_show_code">Show transfer codes</string>
+    <string name="qr_show_code_description">Show a QR code to pair the Wi-Fi transfer</string>
+    <string name="qr_scan_code">Scan transfer code</string>
+    <string name="qr_scan_code_description">Scan the sender's code and receive the backup over Wi-Fi</string>
+    <string name="qr_code_description">Launcher settings transfer QR code</string>
+    <string name="qr_invalid_frame">Invalid QR code. Scan a Lawnchair Wi-Fi pairing code.</string>
+    <string name="qr_scan_error">Could not start the QR scanner. Check Google Play services and try again.</string>
+    <string name="qr_prepare_error">Could not prepare the Wi-Fi transfer. Check that this device is connected to Wi-Fi.</string>
+    <string name="wifi_permission_denied">Camera and local network access are required to scan and transfer a backup between devices.</string>
+    <string name="wifi_sender_hint">Connect the receiving device to the same Wi-Fi network and scan this code. It pairs this one transfer only.</string>
+    <string name="wifi_transfer_waiting">Waiting for the other device to connect…</string>
+    <string name="wifi_transfer_complete">Transfer complete. Review and apply the layout on the receiving device.</string>
+    <string name="wifi_receiver_hint">Connect to the same Wi-Fi network as the sender, then scan its pairing code. You can review the backup before applying it.</string>
+    <string name="wifi_transfer_receiving">Receiving backup over Wi-Fi…</string>
+    <string name="wifi_transfer_error">Wi-Fi transfer failed. Check that both devices are on the same network and try again.</string>
+    <string name="launcher_profiles">Launcher profiles</string>
+    <string name="launcher_profiles_description">Save and switch between launcher layouts and settings. Profiles are stored on this device.</string>
+    <string name="launcher_profiles_empty">No profiles yet. Save the current layout to switch back to it later.</string>
+    <string name="launcher_profile_save">Save current desktop as a profile</string>
+    <string name="launcher_profile_name">Profile name</string>
+    <string name="launcher_profile_switch">Tap to preview and switch to this layout and settings</string>
+    <string name="launcher_profile_details">%1$s · %2$d apps · %3$d widgets · %4$s</string>
+    <string name="launcher_profile_phone">Phone</string>
+    <string name="launcher_profile_tablet">Tablet</string>
+    <string name="launcher_profile_device_warning">This profile was saved on a different device size. The grid and widget positions may need adjustment. Continue?</string>
+    <string name="launcher_profile_auto_switch">Switch profiles by device type</string>
+    <string name="launcher_profile_auto_switch_description">Off by default. When enabled, Lawnchair applies the most recently saved phone or tablet profile at startup. If no matching profile exists, your current desktop is kept.</string>
+    <string name="launcher_profile_auto_backup_name">Auto rollback point %1$s</string>
+    <string name="launcher_profile_delete">Delete profile</string>
+    <string name="launcher_profile_error">Could not read or save the profile. Please try again.</string>
+    <string name="backup_widget_restore_heading">Widget restore guide</string>
+    <string name="widget_stack_created">Widget stack created. Swipe left or right to switch.</string>
+    <string name="show_dock_search_bar">Show the dock search bar</string>
+    <string name="show_dock_search_bar_desc">Off by default to keep the bottom of the desktop clear.</string>
+    <string name="backup_widget_restore_summary">The backup records the placement and provider app for %1$d widgets.</string>
+    <string name="backup_widget_restore_note">Android does not transfer widget apps' private data to another device. Install the listed apps, then add and configure their widgets again from the widget picker. Export and import KWGT packs separately in KWGT.</string>
+    <string name="launcher_profile_save_action">Save</string>
+    <string name="launcher_profile_cancel_action">Cancel</string>
     <string name="restore_nova_backup_description">Import layout from a Nova Launcher backup</string>
 
     <!--

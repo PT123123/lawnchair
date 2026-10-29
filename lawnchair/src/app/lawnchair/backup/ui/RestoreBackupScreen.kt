@@ -67,6 +67,7 @@ fun NavGraphBuilder.restoreBackupGraph() {
         }
         val viewModel: RestoreBackupViewModel = viewModel()
         DisposableEffect(key1 = null) {
+            QrTransferStore.clearProfileTarget()
             viewModel.init(backupUri)
             onDispose { }
         }
@@ -134,6 +135,7 @@ fun ColumnScope.RestoreBackupOptions(
             restoringBackup = true
             try {
                 backup.restore(contents)
+                QrTransferStore.markProfileApplied(context)
                 Toast.makeText(context, R.string.backup_restore_success, Toast.LENGTH_SHORT).show()
                 restartLauncher(context)
             } catch (t: Throwable) {
@@ -192,6 +194,29 @@ fun ColumnScope.RestoreBackupOptions(
             label = stringResource(id = R.string.backup_content_wallpaper),
             enabled = backupContents.hasFlag(LawnchairBackup.INCLUDE_WALLPAPER),
         )
+    }
+    if (contents.hasFlag(LawnchairBackup.INCLUDE_LAYOUT_AND_SETTINGS) && backup.info.widgetsCount > 0) {
+        PreferenceGroup(heading = stringResource(R.string.backup_widget_restore_heading)) {
+            Text(
+                text = stringResource(R.string.backup_widget_restore_summary, backup.info.widgetsCount),
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            backup.info.widgetsList.distinctBy { it.provider }.forEach { widget ->
+                Text(
+                    text = "• ${widget.label.ifBlank { widget.provider }}",
+                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 2.dp),
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
+            Text(
+                text = stringResource(R.string.backup_widget_restore_note),
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
     }
     Box(
         modifier = Modifier

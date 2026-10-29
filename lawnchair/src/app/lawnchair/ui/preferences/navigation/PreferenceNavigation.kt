@@ -14,6 +14,13 @@ import androidx.navigation.compose.composable
 import androidx.navigation.navDeepLink
 import androidx.navigation.toRoute
 import app.lawnchair.backup.ui.CreateBackupScreen
+import app.lawnchair.backup.ui.LauncherProfilesScreen
+import app.lawnchair.backup.ui.QrTransferPreference
+import app.lawnchair.backup.ui.QrTransferStore
+import app.lawnchair.backup.ui.RestoreBackupScreen
+import app.lawnchair.backup.ui.RestoreBackupViewModel
+import app.lawnchair.backup.ui.ScanQrTransferScreen
+import app.lawnchair.backup.ui.ShowQrTransferScreen
 import app.lawnchair.backup.ui.restoreBackupGraph
 import app.lawnchair.backup.ui.restoreNovaBackupGraph
 import app.lawnchair.preferences.BasePreferenceManager
@@ -248,6 +255,18 @@ fun PreferenceNavigation(
         composable<CreateBackup>(
             deepLinks = getDeepLink(CreateBackup),
         ) { CreateBackupScreen(viewModel()) }
+
+        composable<QrTransfer> { QrTransferPreference() }
+        composable<LauncherProfiles> { LauncherProfilesScreen() }
+        composable<ShowQrTransfer> { ShowQrTransferScreen() }
+        composable<ScanQrTransfer> { ScanQrTransferScreen() }
+        composable<RestoreQrBackup> {
+            val restoreViewModel: RestoreBackupViewModel = viewModel()
+            LaunchedEffect(Unit) {
+                QrTransferStore.take()?.let { restoreViewModel.init(it) }
+            }
+            RestoreBackupScreen(viewModel = restoreViewModel)
+        }
 
         restoreBackupGraph()
         restoreNovaBackupGraph()

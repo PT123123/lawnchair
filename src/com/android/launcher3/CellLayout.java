@@ -1893,6 +1893,8 @@ public class CellLayout extends ViewGroup {
     public void markCellsAsUnoccupiedForView(View view) {
         if (view instanceof LauncherAppWidgetHostView
                 && view.getTag() instanceof LauncherAppWidgetInfo info) {
+            if (app.lawnchair.widget.WidgetStackRegistry.isStackMember((long) info.id,
+                    mActivity.asContext())) return;
             CellPos pos = mActivity.getCellPosMapper().mapModelToPresenter(info);
             mOccupied.markCells(pos.cellX, pos.cellY, info.spanX, info.spanY, false);
             return;

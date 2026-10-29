@@ -52,6 +52,7 @@ import app.lawnchair.ui.preferences.components.layout.PreferenceGroup
 import app.lawnchair.ui.preferences.components.layout.PreferenceGroupHeading
 import app.lawnchair.ui.preferences.components.layout.PreferenceLayout
 import com.android.launcher3.InvariantDeviceProfile
+import com.android.launcher3.Flags
 import com.android.launcher3.R
 
 @Composable
@@ -78,6 +79,13 @@ fun DockPreferences(modifier: Modifier = Modifier) {
                 ) {
                     HotseatBackgroundSettings(prefs, prefs2)
                 }
+            }
+            if (Flags.enableQsbOnHotseat()) {
+                SwitchPreference(
+                    adapter = prefs2.showDockSearchBar.getAdapter(),
+                    label = stringResource(id = R.string.show_dock_search_bar),
+                    description = stringResource(id = R.string.show_dock_search_bar_desc),
+                )
             }
             SearchBarPreference(SearchRoute.DOCK_SEARCH)
             GridSettings(prefs, prefs2)

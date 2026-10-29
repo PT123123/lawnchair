@@ -220,6 +220,23 @@ data object CreateBackup : PreferenceRoute, PreferenceDeepLink {
 }
 
 @Serializable
+data object QrTransfer : PreferenceRoute, PreferenceDeepLink {
+    override val deepLink = "$URI/qr-transfer"
+}
+
+@Serializable
+data object LauncherProfiles : PreferenceRoute
+
+@Serializable
+data object ShowQrTransfer : PreferenceRoute
+
+@Serializable
+data object ScanQrTransfer : PreferenceRoute
+
+@Serializable
+data object RestoreQrBackup : PreferenceRoute
+
+@Serializable
 data class RestoreBackup(val base64Uri: String) : PreferenceRoute
 
 @Serializable

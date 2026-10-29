@@ -1,0 +1,54 @@
+<resources>
+    <string-array name="icon_pack_names">
+        <item>Quiet Mono</item>
+        <item>Slate Ink</item>
+        <item>Newspaper</item>
+        <item>Carbon</item>
+        <item>Porcelain</item>
+        <item>Soft Pastel</item>
+        <item>Mochi</item>
+        <item>Peach Sorbet</item>
+        <item>Sea Glass</item>
+        <item>Lavender Milk</item>
+        <item>Orbit Circle</item>
+        <item>Halo</item>
+        <item>Bubble Badge</item>
+        <item>Sun Coin</item>
+        <item>Moon Badge</item>
+        <item>Pixel Arcade</item>
+        <item>8-Bit Quest</item>
+        <item>CRT Pixels</item>
+        <item>Handheld Retro</item>
+        <item>Block Party</item>
+        <item>Neon Night</item>
+        <item>Cyberpunk</item>
+        <item>Synthwave</item>
+        <item>Laser Grid</item>
+        <item>Electric Violet</item>
+        <item>Paper Cut</item>
+        <item>Craft Paper</item>
+        <item>Washi Tape</item>
+        <item>Field Notes</item>
+        <item>Postcard</item>
+        <item>Gradient Bloom</item>
+        <item>Sunset Fade</item>
+        <item>Aurora</item>
+        <item>Dreamscape</item>
+        <item>Prism</item>
+        <item>Frosted Glass</item>
+        <item>Glass Garden</item>
+        <item>Crystal</item>
+        <item>Hologram</item>
+        <item>Chrome Mist</item>
+        <item>Brutalist</item>
+        <item>Blueprint</item>
+        <item>Monoline Geometry</item>
+        <item>Origami</item>
+        <item>Hexagon</item>
+        <item>Diamond</item>
+        <item>Squircle</item>
+        <item>Rounded Tile</item>
+        <item>Sticker Sheet</item>
+        <item>Candy Shop</item>
+    </string-array>
+</resources>

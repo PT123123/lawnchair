@@ -181,6 +181,7 @@ public class Hotseat extends FrameLayout implements Insettable {
         }
 
         addView(mQsb);
+        updateQsbVisibility();
 
         // Create an initial page so alpha/translation channels have a target during construction.
         mPagedView.resetPages(false, null, mActivity.getDeviceProfile());
@@ -416,7 +417,7 @@ public class Hotseat extends FrameLayout implements Insettable {
                 lp.width = grid.hotseatBarSizePx + insets.right;
             }
         } else {
-            mQsb.setVisibility(View.VISIBLE);
+            updateQsbVisibility();
             lp.gravity = Gravity.BOTTOM;
             lp.width = ViewGroup.LayoutParams.MATCH_PARENT;
             lp.height = grid.hotseatBarSizePx;
@@ -426,6 +427,13 @@ public class Hotseat extends FrameLayout implements Insettable {
         setPadding(padding.left, padding.top, padding.right, padding.bottom);
         setLayoutParams(lp);
         InsettableFrameLayout.dispatchInsets(this, insets);
+    }
+
+    private void updateQsbVisibility() {
+        boolean showQsb = !mActivity.getDeviceProfile().isVerticalBarLayout()
+                && PreferenceCacheExtensionsKt.firstCached(
+                        preferenceManager2.getShowDockSearchBar());
+        mQsb.setVisibility(showQsb ? View.VISIBLE : View.GONE);
     }
 
     public void setWorkspace(Workspace<?> w) {
@@ -602,6 +610,7 @@ public class Hotseat extends FrameLayout implements Insettable {
      */
     public void setQsbAlpha(float alpha, @HotseatQsbAlphaId int channelId) {
         getQsbAlpha(channelId).setValue(alpha);
+        updateQsbVisibility();
     }
 
     /** Returns the alpha channel for ShortcutAndWidgetContainer */

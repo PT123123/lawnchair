@@ -319,6 +319,12 @@ class PreferenceManager2 @Inject constructor(
         save = { it.id },
     )
 
+    val showDockSearchBar = preference(
+        key = booleanPreferencesKey(name = "dock_search_bar"),
+        defaultValue = false,
+        onSet = { reloadHelper.reloadGrid() },
+    )
+
     val hotseatQsbForceWebsite = preference(
         key = booleanPreferencesKey(name = "dock_search_bar_force_website"),
         defaultValue = context.resources.getBoolean(R.bool.config_default_dock_search_bar_force_website),

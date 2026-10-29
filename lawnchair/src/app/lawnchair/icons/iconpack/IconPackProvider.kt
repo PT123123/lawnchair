@@ -35,7 +35,7 @@ class IconPackProvider @Inject constructor(
             return null
         }
         return iconPacks.getOrPut(packageName) {
-            try {
+            BuiltInIconPack.forPackage(context, packageName) ?: try {
                 CustomIconPack(context, packageName)
             } catch (_: PackageManager.NameNotFoundException) {
                 null

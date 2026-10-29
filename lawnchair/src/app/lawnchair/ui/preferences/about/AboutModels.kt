@@ -2,70 +2,27 @@ package app.lawnchair.ui.preferences.about
 
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
-import com.android.launcher3.R
 import java.io.File
 
 /**
  * Represents the UI state for the "About" screen.
  *
  * This data class holds all the information displayed on the "About" screen,
- * including application version details, team member lists, relevant links,
+ * including application version details, relevant links,
  * and the current state of the update checker.
  *
  * @param versionName The current version name of the application.
  * @param commitHash The commit hash of the current build.
- * @param coreTeam A list of [TeamMember] objects representing the core development team.
- * @param supportAndPr A list of [TeamMember] objects representing those involved in support and public relations.
  * @param topLinks A list of [Link] objects representing useful external links (e.g., social media, website).
  * @param updateState The current [UpdateState] of the application's update checker.
  */
 data class AboutUiState(
     val versionName: String = "",
     val commitHash: String = "",
-    val coreTeam: List<TeamMember> = emptyList(),
-    val supportAndPr: List<TeamMember> = emptyList(),
     val topLinks: List<Link> = emptyList(),
     val bottomLinks: List<Link> = emptyList(),
     val updateState: UpdateState = UpdateState.Hidden,
 )
-
-/**
- * Represents a team member involved in the project.
- *
- * This data class stores information about a team member, including their name,
- * role, photo, social media link, GitHub username, and current contribution status.
- *
- * @param name The name of the team member.
- * @param role The [Role] of the team member within the project.
- * @param photoUrl The URL of the team member's profile photo.
- * @param socialUrl The URL to the team member's primary social media profile or website.
- * @param githubUsername The team member's GitHub username, if available. Defaults to `null`.
- * @param status The current [ContributorStatus] of the team member. Defaults to [ContributorStatus.Idle].
- */
-data class TeamMember(
-    val name: String,
-    val role: Role,
-    val photoUrl: String,
-    val socialUrl: String,
-    val githubUsername: String? = null,
-    val status: ContributorStatus = ContributorStatus.Idle,
-)
-
-/**
- * Represents the role of a team member within the project.
- *
- * This enum class defines the different roles a contributor can have,
- * each associated with a string resource ID for its description.
- *
- * @param descriptionResId The resource ID of the string describing the role.
- */
-enum class Role(val descriptionResId: Int) {
-    Development(descriptionResId = R.string.development),
-    DevOps(descriptionResId = R.string.devops),
-    QuickSwitchMaintenance(descriptionResId = R.string.quickswitch_maintenance),
-    Support(descriptionResId = R.string.support),
-    SupportAndPr(descriptionResId = R.string.support_and_pr),
-}
 
 /**
  * Represents a social or community link.
@@ -154,7 +111,3 @@ data class ChangelogState(
  * @property Active Indicates that the contributor is currently active.
  * @property Idle Indicates that the contributor is currently idle.
  */
-enum class ContributorStatus {
-    Active,
-    Idle,
-}
