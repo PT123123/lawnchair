@@ -2121,10 +2121,7 @@ public class DeviceProfile {
     @NonNull
     public PointF getAppWidgetScale(@Nullable final ItemInfo itemInfo) {
         if (itemInfo instanceof LauncherAppWidgetInfo widgetInfo
-                && widgetInfo.providerName != null
-                && "dev.pt123123.awandroid".equals(widgetInfo.providerName.getPackageName())
-                && "net.activitywatch.android.widget.FragmentsWidgetProvider"
-                        .equals(widgetInfo.providerName.getClassName())) {
+                && WidgetSizes.isActivityWatchFragmentsWidget(widgetInfo.providerName)) {
             // ActivityWatch's fragments card is square on the OEM launcher. Phone grid cells
             // are taller than they are wide, so a 2x2 span otherwise stretches this card.
             // Keep its allocated width and center a square host view in the taller cell span.

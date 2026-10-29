@@ -40,9 +40,11 @@ import com.android.launcher3.CellLayout.ContainerType;
 import com.android.launcher3.celllayout.CellLayoutLayoutParams;
 import com.android.launcher3.folder.FolderIcon;
 import com.android.launcher3.model.data.ItemInfo;
+import com.android.launcher3.model.data.LauncherAppWidgetInfo;
 import com.android.launcher3.views.ActivityContext;
 import com.android.launcher3.widget.LauncherAppWidgetHostView;
 import com.android.launcher3.widget.NavigableAppWidgetHostView;
+import com.android.launcher3.widget.util.WidgetSizes;
 import app.lawnchair.preferences2.PreferenceCacheExtensionsKt;
 
 import app.lawnchair.preferences2.PreferenceManager2;
@@ -151,6 +153,7 @@ public class ShortcutAndWidgetContainer extends ViewGroup implements FolderIcon.
             final PointF appWidgetScale = profile.getAppWidgetScale((ItemInfo) child.getTag());
             lp.setup(mCellWidth, mCellHeight, invertLayoutHorizontally(), mCountX, mCountY,
                     appWidgetScale.x, appWidgetScale.y, mBorderSpace, profile.widgetPadding);
+            applyActivityWatchCardInsets(child, lp);
         } else {
             lp.setup(mCellWidth, mCellHeight, invertLayoutHorizontally(), mCountX, mCountY,
                     mBorderSpace);
@@ -176,6 +179,7 @@ public class ShortcutAndWidgetContainer extends ViewGroup implements FolderIcon.
             final PointF appWidgetScale = dp.getAppWidgetScale((ItemInfo) child.getTag());
             lp.setup(mCellWidth, mCellHeight, invertLayoutHorizontally(), mCountX, mCountY,
                     appWidgetScale.x, appWidgetScale.y, mBorderSpace, dp.widgetPadding);
+            applyActivityWatchCardInsets(child, lp);
         } else if (isChildQsb(child)) {
             lp.setup(mCellWidth, mCellHeight, invertLayoutHorizontally(), mCountX, mCountY,
                     mBorderSpace);
@@ -205,6 +209,19 @@ public class ShortcutAndWidgetContainer extends ViewGroup implements FolderIcon.
         int childWidthMeasureSpec = MeasureSpec.makeMeasureSpec(lp.width, MeasureSpec.EXACTLY);
         int childheightMeasureSpec = MeasureSpec.makeMeasureSpec(lp.height, MeasureSpec.EXACTLY);
         child.measure(childWidthMeasureSpec, childheightMeasureSpec);
+    }
+
+    private void applyActivityWatchCardInsets(View child, CellLayoutLayoutParams lp) {
+        if (!(child.getTag() instanceof LauncherAppWidgetInfo widgetInfo)
+                || !WidgetSizes.isActivityWatchFragmentsWidget(widgetInfo.providerName)) {
+            return;
+        }
+        int inset = WidgetSizes.getActivityWatchCardInsetPx(getContext());
+        // The OPPO phone's stock launcher centers this card slightly higher in its 2x2 area.
+        lp.x += inset;
+        lp.y += inset - WidgetSizes.getActivityWatchCardVerticalOffsetPx(getContext());
+        lp.width -= 2 * inset;
+        lp.height -= 2 * inset;
     }
 
     private boolean isChildQsb(View child) {

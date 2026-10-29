@@ -40,6 +40,26 @@ import java.util.List;
 /** A utility class for widget sizes related calculations. */
 public final class WidgetSizes {
 
+    private static final String ACTIVITY_WATCH_PACKAGE = "dev.pt123123.awandroid";
+    private static final String ACTIVITY_WATCH_FRAGMENTS_PROVIDER =
+            "net.activitywatch.android.widget.FragmentsWidgetProvider";
+    private static final float ACTIVITY_WATCH_CARD_INSET_DP = 2.5f;
+    private static final float ACTIVITY_WATCH_CARD_VERTICAL_OFFSET_DP = 4f;
+
+    public static boolean isActivityWatchFragmentsWidget(ComponentName provider) {
+        return provider != null
+                && ACTIVITY_WATCH_PACKAGE.equals(provider.getPackageName())
+                && ACTIVITY_WATCH_FRAGMENTS_PROVIDER.equals(provider.getClassName());
+    }
+
+    public static int getActivityWatchCardInsetPx(Context context) {
+        return Utilities.dpToPx(ACTIVITY_WATCH_CARD_INSET_DP, context);
+    }
+
+    public static int getActivityWatchCardVerticalOffsetPx(Context context) {
+        return Utilities.dpToPx(ACTIVITY_WATCH_CARD_VERTICAL_OFFSET_DP, context);
+    }
+
     /**
      * Returns the list of all possible sizes, in dp, for a widget of given spans on this device.
      */
@@ -120,9 +140,7 @@ public final class WidgetSizes {
     public static Bundle getWidgetSizeOptions(Context context, ComponentName provider, int spanX,
             int spanY) {
         ArrayList<SizeF> paddedSizes;
-        if ("dev.pt123123.awandroid".equals(provider.getPackageName())
-                && "net.activitywatch.android.widget.FragmentsWidgetProvider"
-                        .equals(provider.getClassName())) {
+        if (isActivityWatchFragmentsWidget(provider)) {
             // ActivityWatch 0.13.38 hides its header and stats when OPTION_APPWIDGET_MIN_HEIGHT
             // is below 75dp. Passing every Launcher3 profile makes the minimum come from a
             // landscape profile even while this phone is displaying the widget in portrait.
@@ -132,7 +150,8 @@ public final class WidgetSizes {
             Size size = getWidgetSizePx(profile, spanX, spanY);
             float density = context.getResources().getDisplayMetrics().density;
             paddedSizes = new ArrayList<>(1);
-            float widthDp = size.getWidth() / density;
+            int insetPx = getActivityWatchCardInsetPx(context);
+            float widthDp = (size.getWidth() - 2 * insetPx) / density;
             // The fragments card is square. Match the height the host reserves for it so
             // ActivityWatch doesn't render its portrait layout into a tall launcher cell.
             paddedSizes.add(new SizeF(widthDp, widthDp));
