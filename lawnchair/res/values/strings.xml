@@ -402,6 +402,17 @@
 
     <!-- Icon pack settings -->
     <string name="icon_pack">Icon pack</string>
+    <string name="icon_pack_search_placeholder">Search icon pack names or styles</string>
+    <string name="icon_pack_clear_search">Clear search</string>
+    <string name="icon_pack_search_result_count">%1$d icon packs</string>
+    <string name="icon_pack_search_no_results">No icon packs match this search.</string>
+    <string name="icon_pack_filter_all">All</string>
+    <string name="icon_pack_filter_transparent">Transparent</string>
+    <string name="icon_pack_filter_gradient">Gradient</string>
+    <string name="icon_pack_filter_glass">Glass</string>
+    <string name="icon_pack_filter_geometric">Geometric</string>
+    <string name="icon_pack_filter_system">System</string>
+    <string name="icon_pack_filter_external">External</string>
     <string name="get_more_icon_packs">Get more icons</string>
     <string name="fallback_icon_source_title">Fallback icon source</string>
     <string name="system_icons">System icons</string>

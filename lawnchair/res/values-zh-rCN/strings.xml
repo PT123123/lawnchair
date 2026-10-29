@@ -319,6 +319,17 @@
     <string name="icon_shape_clipboard_import_error">剪贴板不包含有效的图标形状</string>
     <!-- Icon pack settings -->
     <string name="icon_pack">图标包</string>
+    <string name="icon_pack_search_placeholder">搜索图标包名称或风格</string>
+    <string name="icon_pack_clear_search">清除搜索</string>
+    <string name="icon_pack_search_result_count">%1$d 个图标包</string>
+    <string name="icon_pack_search_no_results">没有找到匹配的图标包</string>
+    <string name="icon_pack_filter_all">全部</string>
+    <string name="icon_pack_filter_transparent">透明底</string>
+    <string name="icon_pack_filter_gradient">渐变</string>
+    <string name="icon_pack_filter_glass">玻璃</string>
+    <string name="icon_pack_filter_geometric">几何</string>
+    <string name="icon_pack_filter_system">系统</string>
+    <string name="icon_pack_filter_external">外部</string>
     <string name="get_more_icon_packs">Get more icons</string>
     <string name="fallback_icon_source_title">Fallback icon source</string>
     <string name="system_icons">系统图标</string>

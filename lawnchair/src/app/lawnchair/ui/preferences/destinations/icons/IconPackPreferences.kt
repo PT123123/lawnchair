@@ -37,15 +37,23 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Storefront
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -55,6 +63,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.lawnchair.preferences.PreferenceAdapter
@@ -79,6 +88,16 @@ data class IconPackInfo(
     val packageName: String,
     val icon: Drawable,
 )
+
+private enum class IconPackCategory(val labelRes: Int) {
+    ALL(R.string.icon_pack_filter_all),
+    TRANSPARENT(R.string.icon_pack_filter_transparent),
+    GRADIENT(R.string.icon_pack_filter_gradient),
+    GLASS(R.string.icon_pack_filter_glass),
+    GEOMETRIC(R.string.icon_pack_filter_geometric),
+    SYSTEM(R.string.icon_pack_filter_system),
+    EXTERNAL(R.string.icon_pack_filter_external),
+}
 
 @Composable
 fun IconPackPreferences(
@@ -140,83 +159,173 @@ fun IconPackGrid(
 
     val lazyListState = rememberLazyListState()
     val padding = 12.dp
-
-    val iconPacksLocal = iconPacks
+    val englishPackNames = androidx.compose.runtime.remember(context) {
+        context.resources.getStringArray(R.array.icon_pack_search_names)
+    }
+    var searchQuery by rememberSaveable { mutableStateOf("") }
+    var selectedCategoryName by rememberSaveable { mutableStateOf(IconPackCategory.ALL.name) }
+    val selectedCategory = IconPackCategory.entries.firstOrNull { it.name == selectedCategoryName }
+        ?: IconPackCategory.ALL
+    val visibleIconPacks = iconPacks.filter { item ->
+        val matchesCategory = selectedCategory == IconPackCategory.ALL || item.category() == selectedCategory
+        val query = searchQuery.trim()
+        val packageIndex = builtinPackIndex(item.packageName)
+        val englishName = packageIndex?.let { englishPackNames.getOrNull(it - 1) }.orEmpty()
+        val matchesSearch = query.isBlank() ||
+            item.name.contains(query, ignoreCase = true) ||
+            englishName.contains(query, ignoreCase = true) ||
+            item.packageName.contains(query, ignoreCase = true) ||
+            context.getString(item.category().labelRes).contains(query, ignoreCase = true)
+        matchesCategory && matchesSearch
+    }
 
     val selectedPack = adapter.state.value
     LaunchedEffect(selectedPack) {
-        val selectedIndex = iconPacksLocal.indexOfFirst { it.packageName == selectedPack }
+        val selectedIndex = visibleIconPacks.indexOfFirst { it.packageName == selectedPack }
         if (selectedIndex != -1) {
             lazyListState.animateScrollToItem(selectedIndex)
         }
     }
+    LaunchedEffect(searchQuery, selectedCategory) {
+        if (visibleIconPacks.isNotEmpty()) lazyListState.animateScrollToItem(0)
+    }
 
-    BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
-        val iconPackItemWidth = getIconPackItemWidth(
-            availableWidth = this.maxWidth.value - padding.value,
-            minimumWidth = 80f,
-            gutterWidth = padding.value,
-        )
-        NestedScrollStretch {
-            LazyRow(
-                state = lazyListState,
-                horizontalArrangement = Arrangement.spacedBy(space = padding),
-                contentPadding = PaddingValues(horizontal = padding),
-                modifier = Modifier
-                    .padding(bottom = 6.dp)
-                    .fillMaxWidth(),
-            ) {
-                items(iconPacksLocal, { it.packageName }) { item ->
-                    IconPackItem(
-                        item = item,
-                        selected = item.packageName == adapter.state.value,
-                        modifier = Modifier.width(iconPackItemWidth.dp),
-                    ) {
-                        mMSDLPlayerWrapper.playToken(MSDLToken.TAP_HIGH_EMPHASIS)
-                        adapter.onChange(item.packageName)
+    Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        OutlinedTextField(
+            value = searchQuery,
+            onValueChange = { searchQuery = it },
+            modifier = Modifier.fillMaxWidth().padding(horizontal = padding),
+            singleLine = true,
+            shape = MaterialTheme.shapes.large,
+            placeholder = { Text(stringResource(R.string.icon_pack_search_placeholder)) },
+            leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
+            trailingIcon = {
+                if (searchQuery.isNotEmpty()) {
+                    IconButton(onClick = { searchQuery = "" }) {
+                        Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.icon_pack_clear_search))
                     }
                 }
-                item {
-                    val toastMessage = stringResource(R.string.error_no_market_or_browser_installed)
-                    IconPackItem(
-                        label = stringResource(R.string.get_more_icon_packs),
-                        icon = { iconModifier ->
-                            Box(iconModifier) {
-                                Icon(
-                                    imageVector = Icons.Outlined.Storefront,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.size(36.dp).align(Alignment.Center),
+            },
+        )
+        LazyRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            contentPadding = PaddingValues(horizontal = padding),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            items(IconPackCategory.entries, key = { it.name }) { category ->
+                FilterChip(
+                    selected = selectedCategory == category,
+                    onClick = { selectedCategoryName = category.name },
+                    label = { Text(stringResource(category.labelRes)) },
+                )
+            }
+        }
+        Text(
+            text = stringResource(R.string.icon_pack_search_result_count, visibleIconPacks.size),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(horizontal = padding),
+        )
+
+        BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+            val iconPackItemWidth = getIconPackItemWidth(
+                availableWidth = this.maxWidth.value - padding.value,
+                minimumWidth = 104f,
+                gutterWidth = padding.value,
+            )
+            if (visibleIconPacks.isEmpty()) {
+                Text(
+                    text = stringResource(R.string.icon_pack_search_no_results),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = padding, vertical = 28.dp),
+                    textAlign = TextAlign.Center,
+                )
+            } else {
+                NestedScrollStretch {
+                    LazyRow(
+                        state = lazyListState,
+                        horizontalArrangement = Arrangement.spacedBy(space = padding),
+                        contentPadding = PaddingValues(horizontal = padding),
+                        modifier = Modifier
+                            .padding(bottom = 6.dp)
+                            .fillMaxWidth(),
+                    ) {
+                        items(visibleIconPacks, { it.packageName }) { item ->
+                            IconPackItem(
+                                item = item,
+                                selected = item.packageName == adapter.state.value,
+                                modifier = Modifier.width(iconPackItemWidth.dp),
+                            ) {
+                                mMSDLPlayerWrapper.playToken(MSDLToken.TAP_HIGH_EMPHASIS)
+                                adapter.onChange(item.packageName)
+                            }
+                        }
+                        if (searchQuery.isBlank() && (selectedCategory == IconPackCategory.ALL || selectedCategory == IconPackCategory.EXTERNAL)) {
+                            item {
+                                val toastMessage = stringResource(R.string.error_no_market_or_browser_installed)
+                                IconPackItem(
+                                    label = stringResource(R.string.get_more_icon_packs),
+                                    icon = { iconModifier ->
+                                        Box(iconModifier) {
+                                            Icon(
+                                                imageVector = Icons.Outlined.Storefront,
+                                                contentDescription = null,
+                                                tint = MaterialTheme.colorScheme.primary,
+                                                modifier = Modifier.size(36.dp).align(Alignment.Center),
+                                            )
+                                        }
+                                    },
+                                    selected = false,
+                                    onClick = {
+                                        mMSDLPlayerWrapper.playToken(MSDLToken.TAP_MEDIUM_EMPHASIS)
+                                        val intent = Intent(
+                                            Intent.ACTION_VIEW,
+                                            "market://search?q=icon+pack&c=apps".toUri(),
+                                        )
+                                        try {
+                                            context.startActivity(intent)
+                                        } catch (_: Exception) {
+                                            try {
+                                                context.startActivity(
+                                                    Intent(
+                                                        Intent.ACTION_VIEW,
+                                                        "https://play.google.com/store/search?q=icon+pack&c=apps".toUri(),
+                                                    ),
+                                                )
+                                            } catch (_: Exception) {
+                                                Toast.makeText(context, toastMessage, Toast.LENGTH_SHORT).show()
+                                            }
+                                        }
+                                    },
                                 )
                             }
-                        },
-                        selected = false,
-                        onClick = {
-                            mMSDLPlayerWrapper.playToken(MSDLToken.TAP_MEDIUM_EMPHASIS)
-                            val intent = Intent(
-                                Intent.ACTION_VIEW,
-                                "market://search?q=icon+pack&c=apps".toUri(),
-                            )
-                            try {
-                                context.startActivity(intent)
-                            } catch (_: Exception) {
-                                try {
-                                    context.startActivity(
-                                        Intent(
-                                            Intent.ACTION_VIEW,
-                                            "https://play.google.com/store/search?q=icon+pack&c=apps".toUri(),
-                                        ),
-                                    )
-                                } catch (_: Exception) {
-                                    Toast.makeText(context, toastMessage, Toast.LENGTH_SHORT).show()
-                                }
-                            }
-                        },
-                    )
+                        }
+                    }
                 }
             }
         }
     }
+}
+
+private fun IconPackInfo.category(): IconPackCategory {
+    if (packageName.isEmpty()) return IconPackCategory.SYSTEM
+    val index = builtinPackIndex(packageName)
+    if (index == null) return IconPackCategory.EXTERNAL
+    return when (index) {
+        in 1..30 -> IconPackCategory.TRANSPARENT
+        in 31..35 -> IconPackCategory.GRADIENT
+        in 36..40 -> IconPackCategory.GLASS
+        in 41..50 -> IconPackCategory.GEOMETRIC
+        else -> IconPackCategory.EXTERNAL
+    }
+}
+
+private fun builtinPackIndex(packageName: String): Int? = when (packageName) {
+    "app.lawnchair.builtin.mono" -> 1
+    "app.lawnchair.builtin.soft" -> 31
+    "app.lawnchair.builtin.circle" -> 41
+    else -> packageName.substringAfterLast('p').toIntOrNull()?.takeIf { it in 1..50 }
 }
 
 private fun getIconPackItemWidth(
@@ -292,7 +401,7 @@ fun IconPackItem(
                 textAlign = TextAlign.Center,
                 overflow = TextOverflow.Ellipsis,
                 maxLines = 2,
-                style = MaterialTheme.typography.bodySmall,
+                style = MaterialTheme.typography.labelMedium.copy(fontSize = 11.sp),
             )
         }
     }
