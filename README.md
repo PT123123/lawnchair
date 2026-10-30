@@ -27,6 +27,16 @@ This branch houses the codebase of Lawnchair 16, which is currently in developme
 - Global search for apps, contacts, and web results from the home screen.
 - Customization options for icon packs, fonts, and color settings.
 
+## OEM gesture navigation limitations
+
+Selecting Lawnchair as the default Home app does not guarantee that an OEM's system gestures or Recents screen will use it. Some Android skins keep Home or Quickstep routing tied to their own launcher.
+
+- On OPPO PHZ110 with ColorOS 16.0.10.500 (Android 16), Lawnchair was selected as the Home app, but ColorOS still resolved Home and `config_recentsComponentName` to `com.android.launcher`. Returning home with the system gesture continued to open the ColorOS launcher. This routing is controlled by the OEM and cannot be corrected by changing Lawnchair's home-screen layout or Home role alone.
+- Xiaomi devices may impose stricter limits: some versions of MIUI/HyperOS block system gesture navigation for third-party launchers entirely. Behavior depends on the device and OS version.
+- QuickSwitch can let Lawnchair provide system Recents and improve gesture integration, but it requires root and ROM compatibility. On non-rooted devices, Lawnchair's `GestureNavContract` can improve animations, but the result depends on the OEM and it cannot override OEM-forced routing.
+
+See the [gesture navigation troubleshooting guide](https://github.com/LawnchairLauncher/docs/blob/main/help/troubleshooting/gesture-navigation-issues.md) and [QuickSwitch setup guide](https://github.com/LawnchairLauncher/docs/blob/main/help/integrations/quickswitch.md) for details.
+
 ## Download
 
 <p align="left">
