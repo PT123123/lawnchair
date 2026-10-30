@@ -45,6 +45,7 @@ public final class WidgetSizes {
             "net.activitywatch.android.widget.FragmentsWidgetProvider";
     private static final float ACTIVITY_WATCH_CARD_INSET_DP = 2.5f;
     private static final float ACTIVITY_WATCH_CARD_VERTICAL_OFFSET_DP = 4f;
+    private static final int ACTIVITY_WATCH_MIN_CHART_HEIGHT_DP = 128;
 
     public static boolean isActivityWatchFragmentsWidget(ComponentName provider) {
         return provider != null
@@ -164,11 +165,20 @@ public final class WidgetSizes {
         }
 
         Rect rect = getMinMaxSizes(paddedSizes);
+        int minHeight = rect.top;
+        int maxHeight = rect.bottom;
+        if (isActivityWatchFragmentsWidget(provider)) {
+            // ActivityWatch hides its y-axis tick labels when chart rows fall below 6dp.
+            // Keep its render height large enough for the labels while the launcher still
+            // lays out the host view as a square card.
+            minHeight = Math.max(minHeight, ACTIVITY_WATCH_MIN_CHART_HEIGHT_DP);
+            maxHeight = Math.max(maxHeight, minHeight);
+        }
         Bundle options = new Bundle();
         options.putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, rect.left);
-        options.putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, rect.top);
+        options.putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, minHeight);
         options.putInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, rect.right);
-        options.putInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, rect.bottom);
+        options.putInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, maxHeight);
         if (Utilities.ATLEAST_S) {
             options.putParcelableArrayList(AppWidgetManager.OPTION_APPWIDGET_SIZES, paddedSizes);
         }

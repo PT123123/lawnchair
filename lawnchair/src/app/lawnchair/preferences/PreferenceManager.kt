@@ -74,7 +74,7 @@ class PreferenceManager @Inject constructor(
     val themedIconPackPackage = StringPref("pref_themedIconPackPackage", "", reloadIcons)
     val allowRotation = BoolPref("pref_allowRotation", false)
     val wrapAdaptiveIcons = BoolPref("prefs_wrapAdaptive", true)
-    val transparentIconBackground = BoolPref("prefs_transparentIconBackground", false)
+    val transparentIconBackground = BoolPref("prefs_transparentIconBackground", true)
     val shadowBGIcons = BoolPref("pref_shadowBGIcons", true)
     val addIconToHome = BoolPref("pref_add_icon_to_home", true)
 
@@ -163,7 +163,7 @@ class PreferenceManager @Inject constructor(
     val searchResultSettingsEntry = BoolPref("pref_searchResultSettingsEntry", false, recreate)
     val searchResulRecentSuggestion = BoolPref("pref_searchResultRecentSuggestion", false, recreate)
 
-    val themedIcons = BoolPref("themed_icons", false, reloadIcons)
+    val themedIcons = BoolPref("themed_icons", true, reloadIcons)
     val drawerThemedIcons = BoolPref("drawer_themed_icons", false, reloadIcons)
 
     val hotseatQsbCornerRadius = FloatPref("pref_hotseatQsbCornerRadius", 1F, recreate)
@@ -218,7 +218,14 @@ class PreferenceManager @Inject constructor(
     }
 
     init {
-        sp.registerOnSharedPreferenceChangeListener(this)
+        // Keep the existing iconloaderlib preference readers in sync with Lawnchair's defaults.
+        // Only initialize missing values so an explicit user choice remains untouched.
+        if (!sp.contains(transparentIconBackground.key)) {
+            sp.edit().putBoolean(transparentIconBackground.key, true).apply()
+        }
+        if (!sp.contains(themedIcons.key)) {
+            sp.edit().putBoolean(themedIcons.key, true).apply()
+        }
         migratePrefs(CURRENT_VERSION) { oldVersion ->
             if (oldVersion < 2) {
                 val gridState = DeviceGridState(context).toProtoMessage()
@@ -229,12 +236,20 @@ class PreferenceManager @Inject constructor(
                     hotseatColumns.set(gridState.hotseatCount)
                 }
             }
+            if (oldVersion < 3 && transparentIconBackground.get() && !themedIcons.get()) {
+                // Previous versions could turn themed icons off automatically when no external
+                // icon pack was installed, leaving transparent themed backgrounds inactive.
+                // This runs during application startup, so avoid the normal preference listener:
+                // it would reload icons before LawnchairApp has finished initializing.
+                sp.edit().putBoolean(themedIcons.key, true).apply()
+            }
         }
         normalizeVibrationFeedbackLevel()
+        sp.registerOnSharedPreferenceChangeListener(this)
     }
 
     companion object {
-        private const val CURRENT_VERSION = 2
+        private const val CURRENT_VERSION = 3
 
         @JvmField
         val INSTANCE = DaggerSingletonObject(LauncherAppComponent::getPreferenceManager)
