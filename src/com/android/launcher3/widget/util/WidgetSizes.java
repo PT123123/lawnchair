@@ -43,7 +43,8 @@ public final class WidgetSizes {
     private static final String ACTIVITY_WATCH_PACKAGE = "dev.pt123123.awandroid";
     private static final String ACTIVITY_WATCH_FRAGMENTS_PROVIDER =
             "net.activitywatch.android.widget.FragmentsWidgetProvider";
-    private static final float ACTIVITY_WATCH_CARD_INSET_DP = 2.5f;
+    private static final float ACTIVITY_WATCH_CARD_HORIZONTAL_INSET_DP = 0f;
+    private static final float ACTIVITY_WATCH_CARD_VERTICAL_INSET_DP = 2.5f;
     private static final float ACTIVITY_WATCH_CARD_VERTICAL_OFFSET_DP = 4f;
     private static final int ACTIVITY_WATCH_MIN_CHART_HEIGHT_DP = 128;
 
@@ -54,7 +55,11 @@ public final class WidgetSizes {
     }
 
     public static int getActivityWatchCardInsetPx(Context context) {
-        return Utilities.dpToPx(ACTIVITY_WATCH_CARD_INSET_DP, context);
+        return Utilities.dpToPx(ACTIVITY_WATCH_CARD_HORIZONTAL_INSET_DP, context);
+    }
+
+    public static int getActivityWatchCardVerticalInsetPx(Context context) {
+        return Utilities.dpToPx(ACTIVITY_WATCH_CARD_VERTICAL_INSET_DP, context);
     }
 
     public static int getActivityWatchCardVerticalOffsetPx(Context context) {

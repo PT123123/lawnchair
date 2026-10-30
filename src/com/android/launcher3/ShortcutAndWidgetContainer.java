@@ -216,12 +216,14 @@ public class ShortcutAndWidgetContainer extends ViewGroup implements FolderIcon.
                 || !WidgetSizes.isActivityWatchFragmentsWidget(widgetInfo.providerName)) {
             return;
         }
-        int inset = WidgetSizes.getActivityWatchCardInsetPx(getContext());
+        int horizontalInset = WidgetSizes.getActivityWatchCardInsetPx(getContext());
+        int verticalInset = WidgetSizes.getActivityWatchCardVerticalInsetPx(getContext());
         // The OPPO phone's stock launcher centers this card slightly higher in its 2x2 area.
-        lp.x += inset;
-        lp.y += inset - WidgetSizes.getActivityWatchCardVerticalOffsetPx(getContext());
-        lp.width -= 2 * inset;
-        lp.height -= 2 * inset;
+        // Keep its full width so ActivityWatch's left-side time ticks remain visible.
+        lp.x += horizontalInset;
+        lp.y += verticalInset - WidgetSizes.getActivityWatchCardVerticalOffsetPx(getContext());
+        lp.width -= 2 * horizontalInset;
+        lp.height -= 2 * verticalInset;
     }
 
     private boolean isChildQsb(View child) {
