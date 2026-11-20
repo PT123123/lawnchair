@@ -212,8 +212,17 @@ public class ShortcutAndWidgetContainer extends ViewGroup implements FolderIcon.
     }
 
     private void applyActivityWatchCardInsets(View child, CellLayoutLayoutParams lp) {
-        if (!(child.getTag() instanceof LauncherAppWidgetInfo widgetInfo)
-                || !WidgetSizes.isActivityWatchFragmentsWidget(widgetInfo.providerName)) {
+        if (!(child.getTag() instanceof LauncherAppWidgetInfo widgetInfo)) {
+            return;
+        }
+        if (WidgetSizes.usesOppoSquareCardInsets(widgetInfo.providerName)) {
+            int horizontalInset = WidgetSizes.getOppoSquareCardHorizontalInsetPx(getContext());
+            lp.x += horizontalInset;
+            lp.width -= 2 * horizontalInset;
+            lp.y += WidgetSizes.getOppoSquareCardVerticalOffsetPx(getContext());
+            return;
+        }
+        if (!WidgetSizes.isActivityWatchFragmentsWidget(widgetInfo.providerName)) {
             return;
         }
         int horizontalInset = WidgetSizes.getActivityWatchCardInsetPx(getContext());

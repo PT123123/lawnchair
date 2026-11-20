@@ -4,6 +4,7 @@ import android.app.PendingIntent
 import android.app.Activity
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
+import android.appwidget.AppWidgetHost
 import android.os.BatteryManager
 import android.os.Bundle
 import android.os.Environment
@@ -17,7 +18,7 @@ import android.provider.Settings
 import android.text.format.Formatter
 import android.widget.RemoteViews
 import com.android.launcher3.R
-import java.text.DateFormat
+import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
@@ -27,7 +28,12 @@ class LawnchairClockWidgetProvider : AppWidgetProvider() {
             val views = RemoteViews(context.packageName, R.layout.widget_lawnchair_clock)
             views.setTextViewText(
                 R.id.widget_clock_date,
-                DateFormat.getDateInstance(DateFormat.MEDIUM, Locale.getDefault()).format(Date()),
+                SimpleDateFormat("M月d日 EEE", Locale.SIMPLIFIED_CHINESE).format(Date()),
+            )
+            views.setTextViewText(
+                R.id.widget_clock_weather_temp,
+                context.getSharedPreferences("lawnchair_widget_weather", Context.MODE_PRIVATE)
+                    .getString("temperature", "24°"),
             )
             views.setOnClickPendingIntent(
                 R.id.widget_clock_root,

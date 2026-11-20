@@ -59,6 +59,11 @@
         tools:node="remove" />
 
     <application>
+        <activity
+            android:name="app.lawnchair.AlignmentToolActivity"
+            android:exported="true"
+            android:theme="@style/Theme.Transparent" />
+
         <meta-data
             android:name="preloaded_fonts"
             android:resource="@array/preloaded_fonts" />

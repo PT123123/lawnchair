@@ -1263,6 +1263,18 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
                 .log(LAUNCHER_ALLAPPS_COUNT);
     }
 
+    /**
+     * Recovers the personal app list if an update was missed while the drawer was transitioning.
+     * This check is intentionally limited to the empty-list case so opening the drawer does not
+     * resort or rebind the normal app list on every swipe.
+     */
+    public void refreshPersonalAppsIfEmpty() {
+        if (mAllAppsStore.getApps().length > 0
+                && getPersonalAppList().getAdapterItems().isEmpty()) {
+            getPersonalAppList().onAppsUpdated();
+        }
+    }
+
     @Override
     public boolean onInterceptTouchEvent(MotionEvent ev) {
         // The AllAppsContainerView houses the QSB and is hence visible from the Workspace

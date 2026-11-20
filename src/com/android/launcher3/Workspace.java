@@ -304,6 +304,16 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
     @Thunk
     int mLastReorderY = -1;
 
+    // Cached result of the last empty-cell reorder hint. The reorder algorithm allocates a fair
+    // amount of temporary state, so only re-run it when the hovered cell actually changes instead
+    // of on every touch move.
+    private int mLastHintNearestCellX = -1;
+    private int mLastHintNearestCellY = -1;
+    private int mLastHintResultCellX = -1;
+    private int mLastHintResultCellY = -1;
+    private int mLastHintSpanX = -1;
+    private int mLastHintSpanY = -1;
+
     private SparseArray<Parcelable> mSavedStates;
     private final IntArray mRestoredPages = new IntArray();
 
@@ -2682,6 +2692,9 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
             } else if (dragMode == DRAG_MODE_REORDER) {
                 cleanupAddToFolder();
                 cleanupFolderCreation();
+                // A reorder was committed, so any cached empty-cell hint is stale.
+                mLastHintNearestCellX = -1;
+                mLastHintNearestCellY = -1;
             }
             mDragMode = dragMode;
         }
@@ -2712,6 +2725,8 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
         }
         mLastReorderX = -1;
         mLastReorderY = -1;
+        mLastHintNearestCellX = -1;
+        mLastHintNearestCellY = -1;
     }
 
     /*
@@ -2795,9 +2810,13 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
 
             manageFolderFeedback(targetCellDistance, d);
 
-            boolean nearestDropOccupied = mDragTargetLayout.isNearestDropLocationOccupied((int)
-                            mDragViewVisualCenter[0], (int) mDragViewVisualCenter[1], item.spanX,
-                    item.spanY, child, mTargetCell);
+            // mTargetCell already holds the nearest cell ignoring occupancy (findNearestArea above
+            // runs the same computation), so check intersection directly instead of re-scanning
+            // the whole grid for every touch move.
+            mTempRect.set(mTargetCell[0], mTargetCell[1],
+                    mTargetCell[0] + item.spanX, mTargetCell[1] + item.spanY);
+            boolean nearestDropOccupied =
+                    mDragTargetLayout.getIntersectingRectanglesInRegion(mTempRect, child) != null;
 
             manageReorderOnDragOver(d, targetCellDistance, nearestDropOccupied, minSpanX, minSpanY,
                     reorderX, reorderY);
@@ -2817,15 +2836,25 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
         ItemInfo item = d.dragInfo;
         final View child = (mDragInfo == null) ? null : mDragInfo.cell;
         if (!nearestDropOccupied) {
-            int[] span = new int[2];
-            mDragTargetLayout.performReorder((int) mDragViewVisualCenter[0],
-                    (int) mDragViewVisualCenter[1], minSpanX, minSpanY, item.spanX, item.spanY,
-                    child, mTargetCell, span, CellLayout.MODE_SHOW_REORDER_HINT);
-            mDragTargetLayout.visualizeDropLocation(mTargetCell[0], mTargetCell[1], span[0],
-                    span[1], d);
-            nearestDropOccupied = mDragTargetLayout.isNearestDropLocationOccupied((int)
-                            mDragViewVisualCenter[0], (int) mDragViewVisualCenter[1], item.spanX,
-                    item.spanY, child, mTargetCell);
+            if (mLastHintNearestCellX != reorderX || mLastHintNearestCellY != reorderY) {
+                int[] span = new int[2];
+                mDragTargetLayout.performReorder((int) mDragViewVisualCenter[0],
+                        (int) mDragViewVisualCenter[1], minSpanX, minSpanY, item.spanX,
+                        item.spanY, child, mTargetCell, span, CellLayout.MODE_SHOW_REORDER_HINT);
+                mLastHintNearestCellX = reorderX;
+                mLastHintNearestCellY = reorderY;
+                mLastHintResultCellX = mTargetCell[0];
+                mLastHintResultCellY = mTargetCell[1];
+                mLastHintSpanX = span[0];
+                mLastHintSpanY = span[1];
+            } else {
+                // Reuse the solution computed for this cell so that dragging across empty space
+                // doesn't re-run the (allocation heavy) reorder algorithm on every touch move.
+                mTargetCell[0] = mLastHintResultCellX;
+                mTargetCell[1] = mLastHintResultCellY;
+            }
+            mDragTargetLayout.visualizeDropLocation(mTargetCell[0], mTargetCell[1],
+                    mLastHintSpanX, mLastHintSpanY, d);
         } else if ((mDragMode == DRAG_MODE_NONE || mDragMode == DRAG_MODE_REORDER)
                 && (mLastReorderX != reorderX || mLastReorderY != reorderY)
                 && targetCellDistance < mDragTargetLayout.getReorderRadius(mTargetCell, item.spanX,

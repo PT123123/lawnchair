@@ -370,13 +370,11 @@ public abstract class AbstractStateChangeTouchController
         anim.setFloatValues(startProgress, endProgress);
         updateSwipeCompleteAnimation(anim, duration, targetState, velocity, fling);
         mCurrentAnimation.dispatchOnStart();
-        if (targetState == LauncherState.ALL_APPS) {
-            if (mAllAppsOvershootStarted) {
-                mLauncher.getAppsView().onRelease();
-                mAllAppsOvershootStarted = false;
-            } else {
-                mLauncher.getAppsView().addSpringFromFlingUpdateListener(anim, velocity, progress);
-            }
+        if (mAllAppsOvershootStarted) {
+            mLauncher.getAppsView().onRelease();
+            mAllAppsOvershootStarted = false;
+        } else if (targetState == LauncherState.ALL_APPS) {
+            mLauncher.getAppsView().addSpringFromFlingUpdateListener(anim, velocity, progress);
         }
         anim.start();
     }
@@ -443,6 +441,10 @@ public abstract class AbstractStateChangeTouchController
     }
 
     protected void clearState() {
+        if (mAllAppsOvershootStarted) {
+            mLauncher.getAppsView().onRelease();
+            mAllAppsOvershootStarted = false;
+        }
         cancelAnimationControllers();
         mGoingBetweenStates = true;
         mDetector.finishedScrolling();

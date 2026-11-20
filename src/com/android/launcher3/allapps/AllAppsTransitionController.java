@@ -274,6 +274,9 @@ public class AllAppsTransitionController
      */
     @Override
     public void setState(LauncherState state) {
+        if (ALL_APPS.equals(state)) {
+            mAppsView.refreshPersonalAppsIfEmpty();
+        }
         setProgress(state.getVerticalProgress(mLauncher));
         setAlphas(state, new StateAnimationConfig(), NO_ANIM_PROPERTY_SETTER);
     }
@@ -371,6 +374,9 @@ public class AllAppsTransitionController
     @Override
     public void setStateWithAnimation(LauncherState toState,
             StateAnimationConfig config, PendingAnimation builder) {
+        if (ALL_APPS.equals(toState)) {
+            mAppsView.refreshPersonalAppsIfEmpty();
+        }
         if (mLauncher.isInState(ALL_APPS) && !ALL_APPS.equals(toState)) {
             builder.addEndListener(success -> {
                 // Reset pull back progress and alpha after switching states.

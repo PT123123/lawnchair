@@ -2121,10 +2121,10 @@ public class DeviceProfile {
     @NonNull
     public PointF getAppWidgetScale(@Nullable final ItemInfo itemInfo) {
         if (itemInfo instanceof LauncherAppWidgetInfo widgetInfo
-                && WidgetSizes.isActivityWatchFragmentsWidget(widgetInfo.providerName)) {
-            // ActivityWatch's fragments card is square on the OEM launcher. Phone grid cells
-            // are taller than they are wide, so a 2x2 span otherwise stretches this card.
-            // Keep its allocated width and center a square host view in the taller cell span.
+                && WidgetSizes.usesSquareWidgetCanvas(widgetInfo.providerName)) {
+            // The OPPO launcher renders Sleep, GymBuddy and ActivityWatch cards as squares.
+            // Phone grid cells are taller than they are wide, so scale these host views to the
+            // allocated width instead of stretching their RemoteViews vertically.
             android.util.Size widgetSize = WidgetSizes.getWidgetSizePx(
                     this, widgetInfo.spanX, widgetInfo.spanY);
             if (widgetSize.getWidth() > 0) {

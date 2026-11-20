@@ -13,11 +13,13 @@ import android.graphics.Canvas
 import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Path
+import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.Shader
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.AdaptiveIconDrawable
 import android.graphics.drawable.Drawable
+import app.lawnchair.icons.ExtendedBitmapDrawable
 import app.lawnchair.icons.ClockMetadata
 import app.lawnchair.icons.picker.IconEntry
 import app.lawnchair.icons.picker.IconPickerCategory
@@ -68,10 +70,71 @@ class BuiltInIconPack private constructor(
     override fun getIcon(iconEntry: IconEntry, iconDpi: Int): Drawable? {
         val key = ComponentKey.fromString(iconEntry.name) ?: return null
         val activity = appMap[key] ?: return null
-        val icon = activity.getIcon(iconDpi)
+        // LauncherActivityInfo.getIcon() can return an OEM-tinted themed icon. Load the
+        // activity's declared drawable directly so transparent styles keep the app's artwork
+        // and original colors; fall back when the package doesn't expose a drawable resource.
+        val icon = loadOriginalIcon(activity, iconDpi)
         val size = (iconDpi.takeIf { it > 0 } ?: context.resources.displayMetrics.densityDpi)
             .coerceAtLeast(72)
-        return BitmapDrawable(context.resources, style.render(icon, size))
+        val rendered = style.render(icon, size)
+        val maxVisualScale = if (style.index == 6) maxSafeScaleForTransparentContent(rendered) else 1f
+        return ExtendedBitmapDrawable.wrap(
+            context.resources,
+            BitmapDrawable(context.resources, rendered),
+            true,
+            maxVisualScale,
+        )!!
+    }
+
+    private fun maxSafeScaleForTransparentContent(bitmap: Bitmap): Float {
+        var minX = bitmap.width
+        var minY = bitmap.height
+        var maxX = -1
+        var maxY = -1
+        for (y in 0 until bitmap.height) {
+            for (x in 0 until bitmap.width) {
+                if ((bitmap.getPixel(x, y) ushr 24) >= 128) {
+                    minX = minOf(minX, x)
+                    minY = minOf(minY, y)
+                    maxX = maxOf(maxX, x)
+                    maxY = maxOf(maxY, y)
+                }
+            }
+        }
+        if (maxX < minX || maxY < minY) return 1f
+        val contentFraction = maxOf(maxX - minX + 1, maxY - minY + 1) /
+            maxOf(bitmap.width, bitmap.height).toFloat()
+        if (contentFraction >= 0.99f) return 1f
+        // Leave a small transparent safety margin so the subsequent Launcher normalization
+        // can enlarge the icon without clipping its visible artwork.
+        return (0.97f / contentFraction).coerceAtLeast(1f)
+    }
+
+    private fun loadOriginalIcon(
+        activity: android.content.pm.LauncherActivityInfo,
+        iconDpi: Int,
+    ): Drawable {
+        val activityInfo = activity.activityInfo
+        val iconRes = activityInfo.icon.takeIf { it != 0 }
+            ?: activityInfo.applicationInfo.icon
+        if (iconRes != 0) {
+            try {
+                val resources = context.packageManager.getResourcesForApplication(
+                    activityInfo.applicationInfo,
+                )
+                resources.getDrawableForDensity(iconRes, iconDpi, null)?.let { return it }
+            } catch (_: Exception) {
+                // Some apps expose an icon ID that is only valid for PackageManager lookup.
+            }
+        }
+        // Avoid LauncherActivityInfo.getIcon() here: some OEM launchers return their own
+        // themed (or plain default) icon instead of the app's declared one. That result gets
+        // cached, which makes apps look like they never had an icon.
+        return try {
+            context.packageManager.getApplicationIcon(activityInfo.applicationInfo)
+        } catch (_: Exception) {
+            activity.getIcon(iconDpi)
+        }
     }
 
     override fun loadInternal() = Unit
@@ -91,6 +154,8 @@ class BuiltInIconPack private constructor(
         const val MONO_PACKAGE = "app.lawnchair.builtin.mono"
         const val SOFT_PACKAGE = "app.lawnchair.builtin.soft"
         const val CIRCLE_PACKAGE = "app.lawnchair.builtin.circle"
+        /** Raw app foreground artwork on a transparent canvas, with no added icon tile. */
+        const val DEFAULT_TRANSPARENT_PACKAGE = "app.lawnchair.builtin.p07"
 
         fun forPackage(context: Context, packageName: String): BuiltInIconPack? {
             val index = when (packageName) {
@@ -141,11 +206,17 @@ internal class IconPackStyle(val index: Int) {
 
     private fun drawTransparent(source: Drawable, canvas: Canvas, paint: Paint, size: Int) {
         val artwork = (source as? AdaptiveIconDrawable)?.foreground ?: source
-        val inset = size * (0.07f + variant * 0.018f)
+        val baseInset = 0.07f + variant * 0.018f
+        val alphaBounds = if (index == 6) findTransparentContentBounds(artwork) else null
+        val inset = size * baseInset
         val tint = android.graphics.PorterDuffColorFilter(colors[1], android.graphics.PorterDuff.Mode.SRC_IN)
         when (family) {
             0 -> drawArtwork(artwork, canvas, size, inset, tint)
-            1 -> drawArtwork(artwork, canvas, size, inset, null)
+            1 -> if (alphaBounds != null) {
+                drawArtworkWithContentSize(artwork, canvas, size, alphaBounds, 48, baseInset)
+            } else {
+                drawArtwork(artwork, canvas, size, inset, null)
+            }
             2 -> drawArtwork(artwork, canvas, size, inset, tint)
             3 -> {
                 val low = (10 + variant * 2).coerceAtMost(size)
@@ -178,6 +249,70 @@ internal class IconPackStyle(val index: Int) {
                 drawArtwork(artwork, canvas, size, inset + size * 0.04f, null)
             }
         }
+    }
+
+    private fun findTransparentContentBounds(artwork: Drawable): Rect? {
+        val probeSize = 48
+        val probe = Bitmap.createBitmap(probeSize, probeSize, Bitmap.Config.ARGB_8888)
+        val originalBounds = Rect(artwork.bounds)
+        val originalColorFilter = artwork.colorFilter
+        val originalAlpha = artwork.alpha
+        try {
+            artwork.colorFilter = null
+            artwork.alpha = 255
+            artwork.setBounds(0, 0, probeSize, probeSize)
+            artwork.draw(Canvas(probe))
+
+            var minX = probeSize
+            var minY = probeSize
+            var maxX = -1
+            var maxY = -1
+            for (y in 0 until probeSize) {
+                for (x in 0 until probeSize) {
+                    // Ignore soft drop shadows and edge glow; they can span the whole
+                    // canvas and hide the actual transparent padding around the artwork.
+                    if ((probe.getPixel(x, y) ushr 24) >= 128) {
+                        minX = minOf(minX, x)
+                        minY = minOf(minY, y)
+                        maxX = maxOf(maxX, x)
+                        maxY = maxOf(maxY, y)
+                    }
+                }
+            }
+            if (maxX < minX || maxY < minY) return null
+            val contentFraction = maxOf(maxX - minX + 1, maxY - minY + 1) / probeSize.toFloat()
+            return Rect(minX, minY, maxX + 1, maxY + 1).takeIf { contentFraction < 0.99f }
+        } finally {
+            artwork.setBounds(originalBounds)
+            artwork.colorFilter = originalColorFilter
+            artwork.alpha = originalAlpha
+            probe.recycle()
+        }
+    }
+
+    private fun drawArtworkWithContentSize(
+        artwork: Drawable,
+        canvas: Canvas,
+        size: Int,
+        contentBounds: Rect,
+        probeSize: Int,
+        baseInset: Float,
+    ) {
+        val sourceFraction = maxOf(contentBounds.width(), contentBounds.height()) / probeSize.toFloat()
+        val currentFraction = sourceFraction * (1f - 2f * baseInset)
+        // Transparent foregrounds often include generous alpha padding in the app artwork.
+        // Target the visible content itself so these icons remain legible in the app drawer.
+        val targetFraction = maxOf(sourceFraction, currentFraction, 0.88f)
+        val scale = targetFraction / sourceFraction
+        val centerX = contentBounds.exactCenterX() / probeSize
+        val centerY = contentBounds.exactCenterY() / probeSize
+        val extent = (size * scale).toInt()
+        val left = (size * (0.5f - centerX * scale)).toInt()
+        val top = (size * (0.5f - centerY * scale)).toInt()
+        val originalBounds = Rect(artwork.bounds)
+        artwork.setBounds(left, top, left + extent, top + extent)
+        artwork.draw(canvas)
+        artwork.setBounds(originalBounds)
     }
 
     private fun drawGradient(source: Drawable, canvas: Canvas, paint: Paint, size: Int, frame: RectF, radius: Float) {

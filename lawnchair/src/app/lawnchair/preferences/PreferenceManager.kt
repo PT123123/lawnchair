@@ -21,6 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import app.lawnchair.LawnchairLauncher
 import app.lawnchair.font.FontCache
+import app.lawnchair.icons.iconpack.BuiltInIconPack
 import app.lawnchair.util.getApkVersionComparison
 import app.lawnchair.util.isGestureNavContractCompatible
 import app.lawnchair.util.isOnePlusStock
@@ -70,7 +71,11 @@ class PreferenceManager @Inject constructor(
         Unit
     }
 
-    val iconPackPackage = StringPref("pref_iconPackPackage", "", reloadIcons)
+    val iconPackPackage = StringPref(
+        "pref_iconPackPackage",
+        BuiltInIconPack.DEFAULT_TRANSPARENT_PACKAGE,
+        reloadIcons,
+    )
     val themedIconPackPackage = StringPref("pref_themedIconPackPackage", "", reloadIcons)
     val allowRotation = BoolPref("pref_allowRotation", false)
     val wrapAdaptiveIcons = BoolPref("prefs_wrapAdaptive", true)

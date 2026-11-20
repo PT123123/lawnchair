@@ -20,3 +20,13 @@ __pycache__
 .vscode
 .fleet
 lawnWithQuickstep/release
+
+# Local device debugging artifacts (screenshots, DB pulls, UI dumps, OEM APKs)
+/*.png
+/*.db
+/*.txt
+/*.xml
+/*.apk
+/*.sql
+/*.py
+lawnchair/*.db

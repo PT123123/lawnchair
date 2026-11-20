@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
-    android:minWidth="160dp"
-    android:minHeight="100dp"
-    android:targetCellWidth="2"
-    android:targetCellHeight="2"
+    android:minWidth="260dp"
+    android:minHeight="56dp"
+    android:targetCellWidth="5"
+    android:targetCellHeight="1"
     android:updatePeriodMillis="1800000"
     android:description="@string/widget_clock_description"
     android:initialLayout="@layout/widget_lawnchair_clock"
     android:previewLayout="@layout/widget_lawnchair_clock"
-    android:resizeMode="horizontal|vertical"
+    android:resizeMode="horizontal"
     android:widgetCategory="home_screen" />

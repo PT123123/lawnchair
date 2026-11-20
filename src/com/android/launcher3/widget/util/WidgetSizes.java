@@ -43,15 +43,58 @@ public final class WidgetSizes {
     private static final String ACTIVITY_WATCH_PACKAGE = "dev.pt123123.awandroid";
     private static final String ACTIVITY_WATCH_FRAGMENTS_PROVIDER =
             "net.activitywatch.android.widget.FragmentsWidgetProvider";
-    private static final float ACTIVITY_WATCH_CARD_HORIZONTAL_INSET_DP = 0f;
+    private static final String SLEEP_WIDGET_PACKAGE = "com.mibandhub.app";
+    private static final String SLEEP_WIDGET_PROVIDER =
+            "com.mibandhub.app.widget.SleepDetailWidgetProvider";
+    private static final String GYMBUDDY_PACKAGE = "com.gymbuddy";
+    private static final String GYMBUDDY_HEATMAP_PROVIDER =
+            "com.gymbuddy.HeatmapWidgetProvider";
+    private static final String OPPO_CLOCK_PACKAGE = "com.coloros.alarmclock";
+    private static final String OPPO_DIGITAL_CLOCK_PROVIDER =
+            "com.coloros.alarmclock.widget.DigitalAppWidgetProvider";
+    private static final String OPPO_WEATHER_PROVIDER =
+            "com.coloros.widget.smallweather.OppoWeatherSingle";
+    private static final float ACTIVITY_WATCH_CARD_HORIZONTAL_INSET_DP = 2.5f;
     private static final float ACTIVITY_WATCH_CARD_VERTICAL_INSET_DP = 2.5f;
     private static final float ACTIVITY_WATCH_CARD_VERTICAL_OFFSET_DP = 4f;
+    private static final int ACTIVITY_WATCH_MIN_CHART_WIDTH_DP = 120;
     private static final int ACTIVITY_WATCH_MIN_CHART_HEIGHT_DP = 128;
 
     public static boolean isActivityWatchFragmentsWidget(ComponentName provider) {
         return provider != null
                 && ACTIVITY_WATCH_PACKAGE.equals(provider.getPackageName())
                 && ACTIVITY_WATCH_FRAGMENTS_PROVIDER.equals(provider.getClassName());
+    }
+
+    public static boolean usesSquareWidgetCanvas(ComponentName provider) {
+        return isActivityWatchFragmentsWidget(provider)
+                || (provider != null && SLEEP_WIDGET_PACKAGE.equals(provider.getPackageName())
+                        && SLEEP_WIDGET_PROVIDER.equals(provider.getClassName()))
+                || (provider != null && GYMBUDDY_PACKAGE.equals(provider.getPackageName())
+                        && GYMBUDDY_HEATMAP_PROVIDER.equals(provider.getClassName()));
+    }
+
+    public static boolean usesOppoSquareCardInsets(ComponentName provider) {
+        return provider != null
+                && ((SLEEP_WIDGET_PACKAGE.equals(provider.getPackageName())
+                                && SLEEP_WIDGET_PROVIDER.equals(provider.getClassName()))
+                        || (GYMBUDDY_PACKAGE.equals(provider.getPackageName())
+                                && GYMBUDDY_HEATMAP_PROVIDER.equals(provider.getClassName())));
+    }
+
+    public static boolean isOppoHomeClockOrWeatherWidget(ComponentName provider) {
+        return provider != null
+                && OPPO_CLOCK_PACKAGE.equals(provider.getPackageName())
+                && (OPPO_DIGITAL_CLOCK_PROVIDER.equals(provider.getClassName())
+                        || OPPO_WEATHER_PROVIDER.equals(provider.getClassName()));
+    }
+
+    public static int getOppoSquareCardHorizontalInsetPx(Context context) {
+        return Utilities.dpToPx(3f, context);
+    }
+
+    public static int getOppoSquareCardVerticalOffsetPx(Context context) {
+        return Utilities.dpToPx(17f, context);
     }
 
     public static int getActivityWatchCardInsetPx(Context context) {
@@ -146,21 +189,30 @@ public final class WidgetSizes {
     public static Bundle getWidgetSizeOptions(Context context, ComponentName provider, int spanX,
             int spanY) {
         ArrayList<SizeF> paddedSizes;
-        if (isActivityWatchFragmentsWidget(provider)) {
-            // ActivityWatch 0.13.38 hides its header and stats when OPTION_APPWIDGET_MIN_HEIGHT
-            // is below 75dp. Passing every Launcher3 profile makes the minimum come from a
-            // landscape profile even while this phone is displaying the widget in portrait.
-            // Report the active profile only; Workspace recalculates the range on configuration
-            // changes, including rotation.
+        if (usesSquareWidgetCanvas(provider) || isOppoHomeClockOrWeatherWidget(provider)) {
+            // Use the active profile instead of the union of portrait and landscape profiles.
+            // Otherwise these OPPO providers can select layouts for a different screen orientation.
             DeviceProfile profile = LauncherAppState.getIDP(context).getDeviceProfile(context);
             Size size = getWidgetSizePx(profile, spanX, spanY);
             float density = context.getResources().getDisplayMetrics().density;
             paddedSizes = new ArrayList<>(1);
-            int insetPx = getActivityWatchCardInsetPx(context);
-            float widthDp = (size.getWidth() - 2 * insetPx) / density;
-            // The fragments card is square. Match the height the host reserves for it so
-            // ActivityWatch doesn't render its portrait layout into a tall launcher cell.
-            paddedSizes.add(new SizeF(widthDp, widthDp));
+            if (isOppoHomeClockOrWeatherWidget(provider)) {
+                // Preserve the native clock/weather widgets' rectangular 3x1 and 2x1 layouts.
+                paddedSizes.add(new SizeF(size.getWidth() / density, size.getHeight() / density));
+            } else if (isActivityWatchFragmentsWidget(provider)) {
+                int insetPx = getActivityWatchCardInsetPx(context);
+                float widthDp = (size.getWidth() - 2 * insetPx) / density;
+                // ActivityWatch subtracts 20dp from the reported width before rendering its
+                // heatmap, then hides the left time labels unless the plot width can fit the
+                // tick text and gutter. Keep enough extra width for the complete left tick labels
+                // on the five-column phone grid. Its rows also need at least 128dp of render height.
+                paddedSizes.add(new SizeF(
+                        Math.max(widthDp, ACTIVITY_WATCH_MIN_CHART_WIDTH_DP),
+                        Math.max(widthDp, ACTIVITY_WATCH_MIN_CHART_HEIGHT_DP)));
+            } else {
+                float widthDp = size.getWidth() / density;
+                paddedSizes.add(new SizeF(widthDp, widthDp));
+            }
         } else {
             paddedSizes = getWidgetSizesDp(context, spanX, spanY);
         }

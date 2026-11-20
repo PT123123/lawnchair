@@ -3,37 +3,61 @@
     android:id="@+id/widget_clock_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/bg_lawnchair_widget"
     android:gravity="center_vertical"
-    android:orientation="vertical"
-    android:paddingHorizontal="20dp"
-    android:paddingVertical="14dp">
-
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="@string/widget_clock_brand"
-        android:textColor="@color/system_accent1_700"
-        android:textSize="12sp"
-        android:textStyle="bold" />
+    android:orientation="horizontal"
+    android:paddingHorizontal="8dp">
 
     <TextClock
         android:id="@+id/widget_clock_time"
-        android:layout_width="wrap_content"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:format12Hour="h:mm"
+        android:layout_weight="1"
+        android:format12Hour="hh:mm"
         android:format24Hour="HH:mm"
         android:includeFontPadding="false"
-        android:textColor="@color/system_neutral1_900"
-        android:textSize="36sp"
-        android:fontFamily="sans-serif-medium" />
+        android:textColor="#FFFFFF"
+        android:textSize="72sp"
+        android:fontFamily="sans-serif-light" />
 
-    <TextView
-        android:id="@+id/widget_clock_date"
+    <LinearLayout
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:ellipsize="end"
-        android:maxLines="1"
-        android:textColor="@color/system_neutral1_700"
-        android:textSize="14sp" />
+        android:gravity="center_vertical"
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/widget_clock_weather_icon"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:text="≋"
+                android:textColor="#FFFFFFFF"
+                android:textSize="28sp" />
+
+            <TextView
+                android:id="@+id/widget_clock_weather_temp"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:includeFontPadding="false"
+                android:textColor="#FFFFFFFF"
+                android:textSize="17sp" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/widget_clock_date"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="7dp"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="#E6FFFFFF"
+            android:textSize="16sp" />
+    </LinearLayout>
 </LinearLayout>
